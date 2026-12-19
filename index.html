@@ -21,6 +21,139 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid 
 </head>
 <body>
 <style>
+.lang{border:0;min-height:32px;padding:0 12px;border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;margin-left:8px}
+.bar-top .in>div:last-child{display:flex;align-items:center}
+html[lang=en] #ob .rg button{font-size:13px}
+#ob .lang{position:absolute;top:16px;right:16px;background:var(--card)}
+.inst{display:flex;gap:14px;align-items:center}
+.inst img{width:56px;height:56px;border-radius:16px;flex:none}
+.inst button{margin-top:10px;min-height:44px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+</style>
+<script>
+(()=>{
+const L=(()=>{try{const s=localStorage.getItem("sumjido_lang");if(s)return s}catch(e){}return /^ko/i.test(navigator.language||"ko")?"ko":"en"})();
+document.documentElement.lang=L;
+const RF={서울특별시:"Seoul",부산광역시:"Busan",대구광역시:"Daegu",인천광역시:"Incheon",광주광역시:"Gwangju",대전광역시:"Daejeon",울산광역시:"Ulsan",세종특별자치시:"Sejong",경기도:"Gyeonggi-do",강원특별자치도:"Gangwon",충청북도:"Chungbuk",충청남도:"Chungnam",전북특별자치도:"Jeonbuk",전라남도:"Jeonnam",경상북도:"Gyeongbuk",경상남도:"Gyeongnam",제주특별자치도:"Jeju",
+서울:"Seoul",부산:"Busan",대구:"Daegu",인천:"Incheon",광주:"Gwangju",대전:"Daejeon",울산:"Ulsan",세종:"Sejong",경기:"Gyeonggi",강원:"Gangwon",충북:"Chungbuk",충남:"Chungnam",전북:"Jeonbuk",전남:"Jeonnam",경북:"Gyeongbuk",경남:"Gyeongnam",제주:"Jeju",
+서울시청:"Seoul City Hall",부산시청:"Busan City Hall",대구시청:"Daegu City Hall",인천시청:"Incheon City Hall",광주시청:"Gwangju City Hall",대전시청:"Daejeon City Hall",울산시청:"Ulsan City Hall",세종시청:"Sejong City Hall",수원:"Suwon",춘천:"Chuncheon",청주:"Cheongju",천안:"Cheonan",전주:"Jeonju",목포:"Mokpo",포항:"Pohang",창원:"Changwon",제주시:"Jeju City"};
+const D={
+"숨":"Sum","지도":"jido","지역 선택":"Choose region","메뉴":"Menu","오늘":"Today","우리 지역":"My region","연구 결과":"Research","실천":"Act",
+"좋음":"Good","보통":"Moderate","나쁨":"Bad","매우나쁨":"Very bad",
+"맑은 공기예요. 창문 열고 산책하기 좋은 날!":"Clean air. A great day to open the windows and take a walk!",
+"무난한 날이에요. 민감하다면 컨디션을 살펴 주세요.":"An okay day. If you're sensitive, keep an eye on how you feel.",
+"마스크 챙기고, 오래 밖에 있지 마세요.":"Bring a mask and don't stay outside too long.",
+"오늘은 실내에 있는 게 좋아요.":"Best to stay indoors today.",
+"지금 초미세먼지 농도 (µg/m³)":"Current PM2.5 (µg/m³)","에어코리아에서 확인":"Check AirKorea","농도 슬라이더":"PM2.5 slider",
+"누가 외출하나요?":"Who's going out?","일반":"Everyone","어린이·어르신·임산부":"Sensitive groups","호흡기·심장 질환":"Lung or heart condition",
+"오늘의 생활지수":"Today's daily index","외출":"Outside","마스크":"Mask","환기":"Windows","운동":"Exercise","빨래":"Laundry",
+"좋아요":"Fine","주의":"Caution","자제":"Avoid","불필요":"Not needed","활짝":"Open","짧게":"Briefly","닫기":"Closed","가볍게":"Light","실내로":"Indoors","실외OK":"Outside OK","실내":"Indoors",
+"이렇게 하세요":"What to do","환경부·질병관리청 국민행동요령 기준. 지병이 있다면 담당 의사 안내가 우선이에요.":"Based on Ministry of Environment and KDCA guidelines. If you have a health condition, follow your doctor's advice first.",
+"실외 활동 모두 좋아요.":"All outdoor activities are fine.","하루 3번, 10분 이상 창문을 열어 환기해 주세요.":"Open the windows 3 times a day for at least 10 minutes.",
+"평소대로 활동하세요.":"Go about your day as usual.","목이 따갑거나 기침이 나면 실외 활동을 줄이세요.":"If your throat hurts or you cough, cut back on outdoor activity.",
+"오래 걷거나 뛰는 실외 운동은 실내 운동으로 바꿔요.":"Move long walks or runs indoors.","외출할 땐 KF80 이상 마스크를 밀착해서 써요.":"Wear a well-fitted KF80 or higher mask when you go out.",
+"창문 환기는 짧게, 요리 후엔 레인지후드를 켜요.":"Open windows only briefly; use the range hood after cooking.","집에 오면 손·얼굴 씻고 물을 자주 마셔요.":"Wash your hands and face when you get home, and drink water often.",
+"꼭 필요한 외출만 하세요.":"Only go out if you need to.","외출 시 KF80 이상 마스크를 꼭 밀착해서 써요.":"Always wear a well-fitted KF80 or higher mask outside.",
+"창문을 닫고 공기청정기와 후드를 써요.":"Keep windows closed; use an air purifier and the range hood.","기침·가슴 답답함이 계속되면 진료를 받으세요.":"See a doctor if coughing or chest tightness continues.",
+"환기하기 좋은 날이에요.":"A good day to air out your home.","몸 상태에 따라 오래·무리한 실외 활동은 조심해요.":"Depending on how you feel, be careful with long or hard outdoor activity.",
+"아이들 바깥 놀이는 중간중간 쉬게 해 주세요.":"Give kids breaks during outdoor play.","실외 활동을 줄이고 되도록 실내에서 지내요.":"Cut back outdoor activity and stay indoors when you can.",
+"외출 시 KF80 이상 마스크. 아이가 숨쉬기 불편해하지 않는지 살펴요.":"KF80+ mask outside. Check that children can breathe comfortably in it.",
+"어린이집·학교 실외 활동이 바뀌었는지 확인해요.":"Check whether daycare or school changed outdoor activities.","실내에 머무르세요.":"Stay indoors.",
+"꼭 나가야 하면 KF80 이상 마스크를 쓰고 짧게 다녀와요.":"If you must go out, wear a KF80+ mask and keep it short.","숨이 차거나 기침이 심해지면 바로 진료를 받으세요.":"See a doctor right away if you get short of breath or your cough worsens.",
+"평소대로 활동하고 약은 계속 챙기세요.":"Go about your day and keep taking your medication.","증상이 있으면 실외 활동을 줄여요.":"If you have symptoms, cut back on outdoor activity.",
+"흡입기 등 비상약을 챙겨 나가요.":"Carry your inhaler or emergency medication.","외출을 자제하고 실내에서 지내요.":"Avoid going out and stay indoors.",
+"비상약 필수. 마스크로 숨쉬기 힘들면 무리하지 말고 의사와 상의하세요.":"Carry emergency medication. If a mask makes breathing hard, don't push it; talk to your doctor.",
+"평소보다 숨이 차면 바로 진료를 받으세요.":"See a doctor right away if you're more breathless than usual.","실내에 머무르고 외출을 피하세요.":"Stay indoors and avoid going out.",
+"창문을 닫고 공기청정기를 켜요.":"Keep windows closed and run an air purifier.","증상이 나빠지면 즉시 진료를 받으세요.":"See a doctor immediately if symptoms get worse.",
+"WHO 권고치와 비교":"Compared with WHO guideline","WHO 24시간 권고치 이내예요.":"Within the WHO 24-hour guideline.","세로선: WHO 24시간 권고치 15µg/m³":"Line: WHO 24-hour guideline, 15µg/m³",
+"8차":"8th","미세먼지 계절관리제 시행 중":"Seasonal fine-dust measures in effect","2026.12.1 – 2027.3.31 · 수도권과 6대 특별·광역시 배출가스 5등급 차량 운행 제한":"Dec 1, 2026 – Mar 31, 2027 · Grade-5 emission vehicles restricted in the capital area and 6 major cities",
+"2015–2022년 평균 초미세먼지":"Average PM2.5, 2015–2022","17개 시·도 순위":"Ranking of 17 regions","2015–2022 평균 PM2.5 · 눌러서 지역 바꾸기":"Average PM2.5 2015–2022 · tap to switch region",
+"측정값 없음":"No data","폐암 발생률 2022":"Lung cancer incidence 2022","성인 흡연율 2025":"Adult smoking rate 2025","65세 이상 비율":"Aged 65+","2020 인구총조사":"2020 Census","2022 연평균":"2022 annual mean",
+"지역 간 PM2.5 차이로는 폐암 차이가 설명되지 않았어요.":"Regional PM2.5 differences didn't explain differences in lung cancer.","가장 뚜렷한 신호는 흡연이었어요.":"The clearest signal was smoking.",
+"17개 시·도 · 국가 공공데이터 4종 · 선형회귀모형 6개":"17 regions · 4 national datasets · 6 linear regression models","산점도 변수":"Scatter variable","PM2.5 × 폐암":"PM2.5 × lung cancer","흡연율 × 폐암":"Smoking × lung cancer",
+"17개 시·도 산점도와 회귀선":"Scatter plot of 17 regions with regression line","평균 PM2.5 (µg/m³)":"Average PM2.5 (µg/m³)","성인 흡연율 (%)":"Adult smoking rate (%)",
+"왜 유의하지 않았을까요?":"Why wasn't it significant?",
+"시·도 평균 PM2.5 차이가 18.4(제주)~25.3µg/m³(전북), 약 7µg/m³뿐이고 표본이 17개라 검정력이 낮았어요. 전북 한 곳을 빼면 최종 모형에서 PM2.5가 유의해질 만큼(p = 0.043) 한 지역의 영향이 컸어요.":"Regional average PM2.5 only ranged from 18.4 (Jeju) to 25.3µg/m³ (Jeonbuk), about 7µg/m³, and with only 17 regions the statistical power was low. One region mattered a lot: leaving out Jeonbuk made PM2.5 significant in the final model (p = 0.043).",
+"그럼 미세먼지는 괜찮은 건가요?":"So is fine dust okay, then?",
+"아니에요. ‘연관 없음’이 아니라 ‘이 자료로는 검출되지 않음’이에요. PM2.5는 2013년 국제암연구소(IARC)가 폐암 원인으로 분류했고, 개인 단위 국내 연구에선 노출이 높을수록 폐암 위험이 1.41~1.68배였어요. 모든 시·도가 WHO 연평균 권고치의 약 4~5배예요.":"No. It means \"not detected with this data,\" not \"no link.\" The International Agency for Research on Cancer (IARC) classified PM2.5 as a cause of lung cancer in 2013, and an individual-level Korean study found 1.41–1.68× higher lung cancer risk with higher exposure. Every region is about 4–5× the WHO annual guideline.",
+"연구의 한계":"Limitations","변수 측정 시기가 달라요(PM2.5 2015–22, 연령 2020, 폐암 2022, 흡연 2025). 폐암은 수십 년에 걸쳐 생기고, 지역 평균 자료라 개인에게 그대로 적용할 수 없어요.":"The variables come from different years (PM2.5 2015–22, age 2020, lung cancer 2022, smoking 2025). Lung cancer develops over decades, and regional averages can't be applied directly to individuals.",
+"회귀모형 6개 전체 보기":"See all 6 regression models","모형":"Model","변수":"Variables","R² (보정)":"R² (adj.)","흡연율":"Smoking","흡연 0.013":"Smoking 0.013","평균 PM2.5":"Avg PM2.5","평균 PM2.5+흡연":"Avg PM2.5 + smoking","+65세 이상":"+ aged 65+",
+"정상효(용산국제학교), 「2015–2022년 PM2.5 농도와 2022년 폐암 발생률의 지역적 연관성: 탐색적 생태학 연구」":"Sanghyo Elaine Jeong (Yongsan International School of Seoul), \"Regional Variation in 2015–2022 PM2.5 Concentrations and 2022 Lung Cancer Incidence Across South Korea: An Exploratory Ecological Study\"",
+"흡연, 연구에서 가장 뚜렷했던 신호":"Smoking: the clearest signal in the research","흡연율이 높은 지역일수록 폐암 발생률도 높았어요 (β 0.827, p 0.013). 금연 상담은 무료예요.":"Regions with higher smoking rates had higher lung cancer incidence (β 0.827, p 0.013). Quit-smoking counseling is free.",
+"금연상담전화 · 평일 9–22시 · 주말·공휴일 9–18시":"Quitline (Korean) · weekdays 9am–10pm · weekends & holidays 9am–6pm","금연길라잡이 바로가기":"Open No Smoke Guide",
+"오늘의 실천":"Today's actions","가까운 거리는 걷거나 대중교통 타기":"Walk or take public transit for short trips","차 공회전 하지 않기":"Don't idle your car","난방 온도 1℃ 낮추기":"Turn the heating down 1℃","외출 전 에어코리아 확인하기":"Check AirKorea before going out","귀가 후 손·얼굴 씻기":"Wash hands and face when you get home","주변 흡연자에게 금연상담전화 알려 주기":"Tell a smoker you know about the quitline",
+"마스크 고르기":"Choosing a mask","식약처 인증 ‘의약외품’ 표시를 확인하세요. 코와 턱까지 밀착해야 효과가 있어요.":"Look for the MFDS \"quasi-drug (의약외품)\" label. It only works if it seals over your nose and chin.",
+"나쁨 이상 일상 외출":"Everyday use on Bad days","더 촘촘하지만 숨쉬기 답답할 수 있어요":"Filters more, but can feel harder to breathe in","면 마스크":"Cloth mask","초미세먼지 차단 안 돼요":"Doesn't block PM2.5",
+"가족에게 알려 주기":"Tell your family","오늘 정보 복사하기":"Copy today's info","복사했어요! 카톡에 붙여 넣어 보세요":"Copied! Paste it into KakaoTalk","복사가 안 돼요. 위 문장을 길게 눌러 복사하세요":"Couldn't copy. Press and hold the text above to copy it",
+"자료 출처":"Sources","지역 수치: 정상효 연구 보충표 S1(국립환경과학원 PM2.5, 국가암등록통계 2022, 질병관리청 지역사회건강조사 2025, 2020 인구총조사)":"Regional figures: Jeong, Supplementary Table S1 (NIER PM2.5, Korea National Cancer Incidence Database 2022, KDCA Community Health Survey 2025, 2020 Census)",
+"등급: 환경부 초미세먼지 예보 등급 · WHO 2021 대기질 지침":"Grades: Ministry of Environment PM2.5 forecast grades · WHO 2021 Air Quality Guidelines","계절관리제: 미세먼지특별대책위원회 · 금연상담전화: 국가금연지원센터":"Seasonal measures: Special Committee on Fine Dust · Quitline: Korea National Smoking Cessation Center",
+"숨지도는 공공보건 정보 도구이며 의학적 진단을 대신하지 않아요. 제작 정상효 (Sanghyo Elaine Jeong)":"Sumjido is a public health information tool and doesn't replace medical advice. Made by Sanghyo Elaine Jeong",
+"처음 화면 다시 보기":"Show welcome screen again",
+"자동 농도·예보:":"Auto PM2.5 & forecast:","대기질 API (CAMS 예보 자료). 약 45km 격자의 모델 추정치라 측정소 값과 다를 수 있어요.":"air quality API (CAMS forecasts). Model estimates on a ~45km grid, so they can differ from station readings.",
+"안녕하세요!":"Hello!","숨지도예요":"I'm Sumjido","초미세먼지가 심한 날, 무엇을 하면 좋을지 알려 드려요. 17개 시·도 연구 데이터를 바탕으로 만들었어요.":"On high-PM2.5 days, I'll tell you what to do. Built on research data from Korea's 17 regions.",
+"오늘 공기와 행동 요령":"Today's air and what to do","농도만 넣으면 외출·마스크·환기를 알려 줘요":"Get going-out, mask and window advice instantly","우리 지역 8년 기록":"8 years of data for your region","내 지역은 17곳 중 몇 위일까요?":"Where does your region rank out of 17?","연구로 본 폐 건강":"Lung health in the research","미세먼지와 흡연, 무엇이 더 뚜렷했을까요?":"Fine dust or smoking: which showed up more clearly?",
+"다음":"Next","건너뛰기":"Skip","몇 가지만":"Just a couple","알려 주세요":"of questions","나중에 언제든 바꿀 수 있어요.":"You can change these anytime.","어디에 사세요?":"Where do you live?","누구를 위해 확인하나요?":"Who are you checking for?","시작하기":"Get started",
+"늦은 밤이에요":"It's late at night","좋은 아침이에요":"Good morning","좋은 오후예요":"Good afternoon","좋은 저녁이에요":"Good evening",
+"앞으로 24시간":"Next 24 hours","자동 정보를 불러오는 중…":"Loading live data…","자동 정보를 불러오지 못했어요 · 값을 직접 넣어 주세요":"Couldn't load live data · please enter a value","직접 입력한 값이에요":"Value you entered","새로고침":"Refresh","자동 값으로":"Use live value","다시 시도":"Try again",
+"내일 평균":"Tomorrow avg","모레 평균":"Day after avg",
+"오늘 정보가 도움이 됐나요?":"Was today's info helpful?","도움됐어요":"Yes, helpful","아쉬워요":"Not really","고마워요! 오늘 무엇을 했나요?":"Thanks! What did you do today?","알려 주셔서 고마워요. 무엇이 아쉬웠나요?":"Thanks for telling us. What could be better?",
+"해당하는 것을 모두 눌러 주세요. 숨지도가 실제로 도움이 되는지 알아보는 데 쓰여요.":"Tap all that apply. This helps show whether Sumjido really helps.","더 좋아지도록 참고할게요.":"We'll use this to improve.",
+"마스크 썼어요":"Wore a mask","실내 운동으로 바꿨어요":"Exercised indoors","환기를 조절했어요":"Adjusted ventilation","외출을 줄였어요":"Went out less","가족에게 알렸어요":"Told my family","사용법이 어려워요":"Hard to use","값이 실제와 달라요":"Values seem wrong","정보가 더 필요해요":"Need more info",
+"앱처럼 설치하기":"Install as an app","홈 화면에 추가하면 앱처럼 바로 열리고, 인터넷이 없어도 열려요.":"Add it to your home screen to open it like an app, even offline.","설치하기":"Install","설치됐어요":"Installed",
+"아이폰: Safari 아래 공유 버튼 → ‘홈 화면에 추가’":"iPhone: Safari Share button → \"Add to Home Screen\"","안드로이드: Chrome 메뉴(⋮) → ‘홈 화면에 추가’ 또는 ‘앱 설치’":"Android: Chrome menu (⋮) → \"Add to Home screen\" or \"Install app\""
+};
+const AM=s=>{let m;if(m=s.match(/^(오전|오후|저녁|낮|밤) (\d+)시$/)){const h=+m[2];return m[1]==="오전"?h+" AM":m[1]==="밤"?"12 AM":m[1]==="낮"?"12 PM":h+" PM"}return s};
+const RR=[
+[/^(\d+)월 (\d+)일 (.)요일$/,m=>{const W={일:"Sun",월:"Mon",화:"Tue",수:"Wed",목:"Thu",금:"Fri",토:"Sat"},M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return`${W[m[3]]}, ${M[m[1]-1]} ${m[2]}`}],
+[/^(.+) · 초미세먼지$/,m=>`${t(m[1])} · PM2.5`],
+[/^WHO 24시간 권고치\(15\)의 ([\d.]+)배예요\.$/,m=>`${m[1]}× the WHO 24-hour guideline (15).`],
+[/^17곳 중 (\d+)위 · WHO의 ([\d.]+)배$/,m=>`#${m[1]} of 17 · ${m[2]}× WHO`],
+[/^17곳 중 (\d+)위$/,m=>`#${m[1]} of 17`],
+[/^10만 명당 · (\d+)위$/,m=>`per 100k · #${m[1]}`],
+[/^7년 동안 (-?\d+)% 줄었어요 \(추세 검정은 하지 않음\)$/,m=>`Down ${m[1]}% in 7 years (no trend test done)`],
+[/^(.+) → · 세로: 폐암 발생률\(10만 명당\)$/,m=>`${t(m[1])} → · vertical: lung cancer per 100k`],
+[/^오늘 (.+) 공기, 같이 확인해 볼까요\?$/,m=>`Let's check ${t(m[1])}'s air today`],
+[/^자동 입력 · (.+?) 추정치 · (\d+:\d+) 기준$/,m=>`Live · ${t(m[1])} estimate · as of ${m[2]}`],
+[/^(.+?) 기준 추정치 · 막대 색은 등급$/,m=>`Estimate for ${t(m[1])} · bar color = grade`],
+[/^(오늘|내일) (.+?)[이가] 가장 깨끗해요$/,m=>`Cleanest ${m[1]==="오늘"?"today":"tomorrow"}: ${AM(m[2])}`],
+[/^약 (\d+)µg\/m³ · 외출·환기 계획에 참고하세요$/,m=>`About ${m[1]}µg/m³ · plan outings and ventilation around it`],
+[/^(\d+)시$/,m=>`${m[1]}h`],
+[/^\[숨지도\] (.+?) 초미세먼지 (\d+)µg\/m³ ‘(.+?)’ · (.+?)( \S+:\/\/\S+)?$/,m=>`[Sumjido] ${t(m[1])} PM2.5 ${m[2]}µg/m³ "${t(m[3])}" · ${t(m[4])}${m[5]||""}`]
+];
+const HG=/[가-힣]/;
+function t(s){if(s in D)return D[s];if(s in RF)return RF[s];for(const[re,f]of RR){const m=s.match(re);if(m)return f(m)}return s}
+function trNode(n){const v=n.nodeValue;if(!v||!HG.test(v))return;const s=v.trim(),r=t(s);if(r!==s)n.nodeValue=v.replace(s,r)}
+function walk(root){
+ if(root.nodeType===3){trNode(root);return}
+ if(root.nodeType!==1)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);
+ const els=[root,...root.querySelectorAll("[aria-label],[title],[placeholder]")];
+ for(const e of els)for(const a of["aria-label","title","placeholder"]){const v=e.getAttribute?.(a);if(v&&HG.test(v)){const r=t(v.trim());if(r!==v.trim())e.setAttribute(a,r)}}
+}
+function setLang(l){try{localStorage.setItem("sumjido_lang",l)}catch(e){}location.reload()}
+addEventListener("DOMContentLoaded",()=>{
+ // language buttons
+ const mk=()=>{const b=document.createElement("button");b.type="button";b.className="lang";b.textContent=L==="ko"?"EN":"한국어";b.setAttribute("aria-label",L==="ko"?"Switch to English":"한국어로 보기");b.addEventListener("click",()=>setLang(L==="ko"?"en":"ko"));return b};
+ document.querySelector(".bar-top .date")?.after(mk());
+ const ob=document.querySelector("#ob .w");if(ob){ob.style.position="relative";ob.prepend(mk())}
+ // install card (실천 tab)
+ const act=document.querySelector("#v-act .quit"),ic=document.createElement("div");ic.className="card";
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ ic.innerHTML=`<div class="inst"><img src="icon.svg" alt=""><div><h3>앱처럼 설치하기</h3><p class="small muted" style="margin-top:2px">홈 화면에 추가하면 앱처럼 바로 열리고, 인터넷이 없어도 열려요.</p></div></div><p class="small muted" id="instHow" style="margin-top:10px"></p><button type="button" id="instBtn" hidden>설치하기</button>`;
+ if(act&&!standalone){act.after(ic);document.getElementById("instHow").textContent=ios?"아이폰: Safari 아래 공유 버튼 → ‘홈 화면에 추가’":"안드로이드: Chrome 메뉴(⋮) → ‘홈 화면에 추가’ 또는 ‘앱 설치’"}
+ let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const b=document.getElementById("instBtn");if(b)b.hidden=false});
+ document.getElementById("instBtn")?.addEventListener("click",async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;if(r.outcome==="accepted"){const b=document.getElementById("instBtn");b.textContent=L==="en"?"Installed":"설치됐어요";b.disabled=true;try{window.goatcounter?.count?.({path:"pwa-install",title:"pwa-install",event:true})}catch(e){}}dp=null});
+ if(standalone)try{window.goatcounter?.count?.({path:"pwa-open",title:"pwa-open",event:true})}catch(e){}
+ // translation
+ if(L==="en"){
+  document.title="Sumjido — PM2.5 action guide";
+  walk(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+});
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+})();
+</script>
+<style>
 .src{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft);margin-top:-4px}
 .src b{display:inline-flex;align-items:center;gap:6px;font-weight:600}.src b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--soft))}
 .src button{border:0;background:var(--fill);border-radius:99px;min-height:32px;padding:0 12px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}

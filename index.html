@@ -60,7 +60,7 @@ addEventListener("DOMContentLoaded",()=>{
   const td=today(),rest=next.filter(([t])=>t.getDate()===now.getDate()&&t.getHours()>=7&&t.getHours()<=21);
   const pool=rest.length?rest:next.filter(([t])=>t.getHours()>=7&&t.getHours()<=21);
   if(pool.length){const b=pool.reduce((a,x)=>x[1]<a[1]?x:a),g=gr(b[1]),same=b[0].getDate()===now.getDate();
-   $("fcBest").innerHTML=`<i style="background:${g[2]}">${esc(g[1])}</i><p><b>${same?"오늘":"내일"} ${ampm(b[0].getHours())}이 가장 깨끗해요</b><span>약 ${Math.round(b[1])}µg/m³ · 외출·환기 계획에 참고하세요</span></p>`;$("fcBest").hidden=false}else $("fcBest").hidden=true;
+$("fcBest").innerHTML=`<i style="background:${g[2]}">${esc(g[1])}</i><p><b>${same?"오늘":"내일"} ${ampm(b[0].getHours())}가 가장 깨끗해요</b><span>약 ${Math.round(b[1])}µg/m³ · 외출·환기 계획에 참고하세요</span></p>`;$("fcBest").hidden=false}else $("fcBest").hidden=true;
   const byDay={};T.forEach((t,i)=>{const k=t.slice(0,10);if(k!==td&&V[i]!=null)(byDay[k]=byDay[k]||[]).push(V[i])});
   $("fcD").innerHTML=Object.entries(byDay).slice(0,2).map(([k,a],i)=>{const m=a.reduce((x,y)=>x+y)/a.length,g=gr(m);return`<div><span>${i?"모레":"내일"} 평균</span><b style="color:${g[2]}">${esc(g[1])}</b> <span style="display:inline">${Math.round(m)}µg/m³</span></div>`}).join("");
   $("fcSub").textContent=`${LL[reg()][2]} 기준 추정치 · 막대 색은 등급`;

@@ -741,5 +741,83 @@ nav.tabs a[aria-current=page] svg{background:color-mix(in srgb,var(--acc) 14%,tr
 const set=()=>{const h=document.getElementById("hero");if(!h)return;const s=(h.getAttribute("style")||"").toLowerCase();if(!/gradient/.test(s))return;const c=C.find(x=>s.includes(x[0])||s.includes(x[1]));document.documentElement.style.setProperty("--tint",c?c[2]:"#f04452")};
 addEventListener("DOMContentLoaded",()=>{const h=document.getElementById("hero");if(!h)return;set();new MutationObserver(set).observe(h,{attributes:true,attributeFilter:["style"]})});})();
 </script>
+<style>
+.regs .geo{display:inline-flex;align-items:center;gap:5px;padding:0 13px 0 11px;color:var(--acc);font-weight:700}
+.regs .geo svg{width:16px;height:16px;flex:none}
+.regs .geo.on{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.regs .geo.busy svg{animation:gspin 1s linear infinite}@keyframes gspin{to{transform:rotate(360deg)}}
+#ob .geob{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-bottom:8px;border:0;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);font-size:15px;font-weight:700;cursor:pointer}
+#ob .geob svg{width:18px;height:18px}
+.gtoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;z-index:30;max-width:calc(100% - 32px);padding:11px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;box-shadow:0 10px 28px -10px #0006;transition:opacity .25s,transform .25s;pointer-events:none}
+html[lang=en] .hero .g{font-size:42px}
+.gtoast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<script>
+(()=>{
+// 지역별 기준점(시·군·구) — 가장 가까운 기준점의 시·도를 고릅니다. 위치는 기기 안에서만 계산하고 저장·전송하지 않아요.
+const P={서울:[[37.5636,126.9976],[37.4979,127.0276],[37.6542,127.0568],[37.5509,126.8495],[37.6027,126.9291],[37.5145,127.1066],[37.4784,126.9516],[37.5663,126.9019],[37.5744,127.0396]],
+인천:[[37.4563,126.7052],[37.507,126.7219],[37.5452,126.676],[37.382,126.656],[37.492,126.493],[37.7465,126.488]],
+경기:[[37.2636,127.0286],[37.6584,126.832],[37.42,127.1265],[37.2411,127.1776],[37.5034,126.766],[37.3219,126.8309],[37.1995,126.8312],[36.9921,127.1127],[37.7381,127.0337],[37.76,126.78],[37.636,127.2165],[37.6153,126.7156],[37.272,127.435],[37.8949,127.2003],[37.4917,127.4875],[37.8315,127.5097],[37.4786,126.8646],[37.38,126.803],[37.5393,127.2148],[37.5943,127.1296],[37.3943,126.9568],[37.4292,126.9876],[37.1499,127.0775],[37.008,127.2797],[37.2983,127.637],[37.9036,127.0606],[38.0966,127.0749],[37.4295,127.255],[37.3617,126.9352],[37.3447,126.9683]],
+강원:[[37.8813,127.7298],[37.3422,127.9202],[37.7519,128.8761],[38.207,128.5918],[37.5247,129.1143],[37.45,129.165],[37.1641,128.9856],[38.1466,127.3132],[37.697,127.8888],[37.1837,128.4617]],
+충북:[[36.6424,127.489],[36.991,127.9259],[37.1326,128.191],[36.9403,127.6905],[36.8554,127.4356],[36.3064,127.5713],[36.175,127.7834],[36.9845,128.3655],[36.4894,127.7295],[36.8154,127.7867]],
+충남:[[36.8151,127.1139],[36.7898,127.0019],[36.7845,126.4503],[36.8898,126.646],[36.6012,126.6608],[36.4466,127.119],[36.1872,127.0987],[36.3333,126.6128],[36.7456,126.298],[36.2756,126.9097],[36.1089,127.4881],[36.6826,126.8449],[36.2745,127.2489]],
+세종:[[36.48,127.289],[36.601,127.298]],
+대전:[[36.3504,127.3845],[36.3622,127.3561],[36.3467,127.4156],[36.312,127.4548]],
+전북:[[35.8242,127.148],[35.9483,126.9577],[35.9676,126.7369],[35.5699,126.8559],[35.4164,127.3904],[35.8036,126.8809],[36.0068,127.6608],[35.4358,126.702],[35.7317,126.733],[35.7917,127.4249]],
+광주:[[35.1595,126.8526],[35.1396,126.7937],[35.174,126.912]],
+전남:[[34.8118,126.3922],[34.7604,127.6622],[34.9507,127.4872],[35.016,126.7108],[34.9407,127.6959],[34.9904,126.4817],[34.5733,126.5992],[35.3211,126.9882],[34.6112,127.285],[34.311,126.755],[35.2772,126.512],[35.0645,126.9866]],
+대구:[[35.8714,128.6014],[35.8299,128.5328],[35.8582,128.6306],[35.8858,128.5828],[35.7746,128.4314],[36.2428,128.5728]],
+경북:[[36.019,129.3435],[35.8562,129.2247],[36.1195,128.3446],[36.5684,128.7294],[36.1398,128.1136],[36.8057,128.624],[36.4109,128.159],[35.8251,128.7411],[35.9733,128.9386],[36.5866,128.1867],[36.993,129.4004],[36.415,129.3653],[35.9955,128.4017],[36.3527,128.6971],[37.4844,130.9057]],
+울산:[[35.5384,129.3114],[35.5225,129.242],[35.5827,129.3613],[35.5049,129.4166]],
+부산:[[35.1796,129.0756],[35.1631,129.1636],[35.2446,129.2222],[35.1046,128.9749],[35.2122,128.9806],[35.1972,128.9903],[35.243,129.0922]],
+경남:[[35.2281,128.6811],[35.2285,128.8894],[35.18,128.1076],[35.335,129.0373],[34.8806,128.6211],[34.8544,128.4331],[35.0036,128.064],[35.5038,128.7464],[35.6866,127.9095],[35.2725,128.4065],[34.8375,127.8924],[35.0672,127.7513],[35.5666,128.1658],[35.5444,128.4923]],
+제주:[[33.4996,126.5312],[33.2541,126.56],[33.4114,126.2694],[33.4367,126.915]]};
+const near=(la,lo)=>{let best=null,d=1e9;const k=Math.cos(la*Math.PI/180);for(const r in P)for(const[a,b]of P[r]){const x=(lo-b)*k,y=la-a,e=x*x+y*y;if(e<d){d=e;best=r}}return Math.sqrt(d)*111<70?best:null};
+const EN=()=>document.documentElement.lang==="en";
+const NM={서울:"Seoul",부산:"Busan",대구:"Daegu",인천:"Incheon",광주:"Gwangju",대전:"Daejeon",울산:"Ulsan",세종:"Sejong",경기:"Gyeonggi",강원:"Gangwon",충북:"Chungbuk",충남:"Chungnam",전북:"Jeonbuk",전남:"Jeonnam",경북:"Gyeongbuk",경남:"Gyeongnam",제주:"Jeju"};
+const nm=r=>EN()?NM[r]:r;
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let toastT;const toast=m=>{let t=document.querySelector(".gtoast");if(!t){t=document.createElement("div");t.className="gtoast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)};
+const pos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:0});navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:false,timeout:12000,maximumAge:600000})});
+let chip;
+async function locate(manual,apply){
+ chip?.classList.add("busy");
+ try{
+  const c=await pos(),r=near(c.latitude,c.longitude);ls("sumjido_geo","1");
+  if(!r){if(manual)toast(EN()?"You seem to be outside Korea, so your region stays the same.":"한국 밖에 계신 것 같아서 지역은 그대로 둘게요.");return null}
+  (apply||(x=>{const b=document.querySelector(`#regs [data-s="${x}"]`);if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}))(r);
+  chip?.classList.add("on");if(chip)chip.title=EN()?`Near you: ${nm(r)}`:`내 위치: ${r}`;
+  if(manual)toast(EN()?`Near you · ${nm(r)}`:`현재 위치 기준 · ${r}`);
+  gc("geo-ok");return r;
+ }catch(e){
+  if(e&&e.code===1){ls("sumjido_geo","0");gc("geo-denied");if(manual)toast(EN()?"Location is off. Allow it in your browser settings to use this.":"위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요.")}
+  else if(manual)toast(EN()?"Couldn't find your location. Please pick a region.":"위치를 찾지 못했어요. 지역을 직접 골라 주세요.");
+  return null;
+ }finally{chip?.classList.remove("busy")}
+}
+addEventListener("DOMContentLoaded",async()=>{
+ const regs=document.getElementById("regs");
+ if(regs&&navigator.geolocation){
+  chip=document.createElement("button");chip.type="button";chip.className="geo";
+  chip.innerHTML=PIN+`<span>${EN()?"Near me":"내 위치"}</span>`;chip.setAttribute("aria-label",EN()?"Use my location":"현재 위치로 지역 선택");
+  chip.addEventListener("click",e=>{e.stopPropagation();locate(true)});regs.prepend(chip);
+ }
+ // 첫 방문: 환영 화면 2단계에서 위치로 찾기
+ const obR=document.getElementById("obR"),obNext=document.getElementById("obNext");
+ if(obR&&navigator.geolocation){
+  const b=document.createElement("button");b.type="button";b.className="geob";b.innerHTML=PIN+(EN()?"Find with my location":"현재 위치로 찾기");
+  const pick=r=>document.querySelector(`#obR [data-r="${r}"]`)?.click();
+  b.addEventListener("click",()=>locate(true,pick));obR.before(b);
+  obNext?.addEventListener("click",()=>{if(ls("sumjido_geo")!=="0")locate(false,pick)});
+ }
+ // 재방문: 이미 허용했다면 자동으로 현재 위치 지역을 기본으로
+ let state=null;try{state=(await navigator.permissions?.query({name:"geolocation"}))?.state||null}catch(e){}
+ const seen=ls("sumjido_seen")==="1";
+ if(seen&&(state==="granted"||(state===null&&ls("sumjido_geo")==="1")))locate(false);
+});
+})();
+</script>
 </body>
 </html>

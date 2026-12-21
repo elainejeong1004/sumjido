@@ -819,5 +819,71 @@ addEventListener("DOMContentLoaded",async()=>{
 });
 })();
 </script>
+<style>
+.tipcard{scroll-margin-top:128px;transition:box-shadow .3s}
+.tipcard.flash{animation:tflash 1.6s ease-out}
+@keyframes tflash{0%,30%{box-shadow:0 0 0 3px var(--dot,var(--acc)),var(--sh)}100%{box-shadow:0 0 0 0 transparent,var(--sh)}}
+.tipcard h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tipcard .gtag{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;color:var(--dot,var(--acc));background:color-mix(in srgb,var(--dot,var(--acc)) 13%,var(--card))}
+.tips li{animation:tipin .35s ease-out both}.tips li:nth-child(2){animation-delay:.05s}.tips li:nth-child(3){animation-delay:.1s}.tips li:nth-child(4){animation-delay:.15s}
+@keyframes tipin{from{opacity:0;transform:translateY(6px)}}
+.fb .ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fb .ans button{min-height:44px;font-size:14.5px}
+.fb .q2{font-size:15px;font-weight:700;margin-top:16px}
+.fb .sub{font-size:13.5px;color:var(--soft);margin-top:2px}
+.fb .send{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:16px;background:linear-gradient(135deg,#4a95ff,#1b64da);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 12px 24px -12px #1b64dacc}
+.fb .send:disabled{opacity:.6;cursor:default}
+.fb .done{display:flex;gap:14px;align-items:center}
+.fb .done i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--g2);box-shadow:0 8px 18px -8px var(--g2);animation:pop .4s ease-out}
+.fb .done i svg{width:24px;height:24px}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}}
+.fb .acts button[aria-pressed=true]::before{content:"✓ "}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const EN=()=>document.documentElement.lang==="en",T=(k,e)=>EN()?e:k;
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 1) 누가 외출하나요? → '이렇게 하세요'로 이동 + 강조 + 대상 표시
+const tips=document.getElementById("tips"),card=tips?.closest(".card"),grp=document.getElementById("grp");
+if(card&&grp){
+ card.classList.add("tipcard");
+ const h=card.querySelector("h3"),tag=document.createElement("span");tag.className="gtag";h?.append(tag);
+ const upd=()=>{const b=grp.querySelector('[aria-pressed="true"]');tag.textContent=b?T(`${b.textContent} 기준`,`For: ${b.textContent}`):"";card.style.setProperty("--dot",getComputedStyle(tips).getPropertyValue("--dot"))};
+ upd();
+ grp.addEventListener("click",e=>{
+  if(!e.target.closest("button"))return;
+  setTimeout(()=>{upd();if(!e.isTrusted)return;
+   card.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+   card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash");
+  },30);
+ });
+ new MutationObserver(upd).observe(tips,{attributes:true,attributeFilter:["style"]});
+}
+// 2) 설문: 고르고 → 제출하기 → 제출 완료 확인
+const old=document.querySelector(".card.fb");if(!old)return;
+const fb=old.cloneNode(false);old.replaceWith(fb);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const YES=[["mask","마스크 썼어요","Wore a mask"],["indoor","실내 운동으로 바꿨어요","Exercised indoors"],["window","환기를 조절했어요","Adjusted ventilation"],["less","외출을 줄였어요","Went out less"],["share","가족에게 알렸어요","Told my family"]];
+const NO=[["hard","사용법이 어려워요","Hard to use"],["wrong","값이 실제와 달라요","Values seem wrong"],["more","정보가 더 필요해요","Need more info"]];
+let F={d:"",v:"",a:[],s:false};try{const s=JSON.parse(localStorage.getItem("sumjido_fb")||"{}");if(s.d===today())F={a:[],...s}}catch(e){}
+const save=()=>{F.d=today();try{localStorage.setItem("sumjido_fb",JSON.stringify(F))}catch(e){}};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const draw=()=>{
+ if(F.s){fb.innerHTML=`<div class="done" role="status"><i>${CHECK}</i><div><h3>${T("제출됐어요. 고마워요!","Submitted. Thank you!")}</h3><p class="sub">${T("응답이 저장됐어요. 숨지도가 실제로 도움이 되는지 알아보는 데 쓰여요. 내일 또 알려 주세요.","Your response was saved. It helps show whether Sumjido really helps. Tell us again tomorrow.")}</p></div></div>`;return}
+ const ans=`<div class="ans"><button type="button" data-v="yes" aria-pressed="${F.v==="yes"}">${T("도움됐어요","Yes, helpful")}</button><button type="button" data-v="no" aria-pressed="${F.v==="no"}">${T("아쉬워요","Not really")}</button></div>`;
+ let rest="";
+ if(F.v){const L=F.v==="yes"?YES:NO;
+  rest=`<p class="q2">${F.v==="yes"?T("오늘 무엇을 했나요?","What did you do today?"):T("무엇이 아쉬웠나요?","What could be better?")}</p><p class="sub">${T("해당하는 것을 모두 고른 뒤 제출해 주세요.","Pick all that apply, then submit.")}</p><div class="acts">${L.map(([k,ko,en])=>`<button type="button" data-a="${k}" aria-pressed="${F.a.includes(k)}">${T(ko,en)}</button>`).join("")}</div><button type="button" class="send">${T("제출하기","Submit")}</button>`}
+ fb.innerHTML=`<h3>${T("오늘 정보가 도움이 됐나요?","Was today's info helpful?")}</h3>${ans}${rest}`;
+};
+fb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.v){if(F.v!==b.dataset.v){F.v=b.dataset.v;F.a=[]}save();draw();return}
+ if(b.dataset.a){const k=b.dataset.a;F.a=F.a.includes(k)?F.a.filter(x=>x!==k):[...F.a,k];save();b.setAttribute("aria-pressed",F.a.includes(k));return}
+ if(b.classList.contains("send")){b.disabled=true;gc("fb-"+F.v);F.a.forEach(k=>gc((F.v==="yes"?"did-":"issue-")+k));gc("fb-submit");F.s=true;save();draw()}
+});
+draw();
+});
+</script>
 </body>
 </html>

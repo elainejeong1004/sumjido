@@ -1242,5 +1242,19 @@ if(hero&&src){
 apply();
 });
 </script>
+<script>
+(()=>{
+// 나이대별 테마 끄기: 디자인은 모두 같게, 행동 요령만 나이대에 맞춤
+const h=document.documentElement;
+const fix=()=>{if(h.hasAttribute("data-theme")){h.removeAttribute("data-theme");document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#3182f6")}};
+fix();new MutationObserver(fix).observe(h,{attributes:true,attributeFilter:["data-theme"]});
+addEventListener("DOMContentLoaded",()=>{
+const T=(k,e)=>h.lang==="en"?e:k;
+document.querySelectorAll(".agehint").forEach(p=>p.textContent=T("나이대에 맞게 행동 요령이 바뀌어요.","Advice changes to fit the age group."));
+const tour=document.getElementById("tour");
+if(tour)new MutationObserver(()=>{tour.querySelectorAll(".txt").forEach(el=>{if(/화면 디자인|and design change/.test(el.textContent))el.textContent=T("나이대를 고르면 행동 요령이 그 나이에 맞게 바뀌어요. 임산부나 호흡기·심장 질환도 고를 수 있어요.","Pick an age group and the advice changes to fit it. You can also choose pregnancy or a lung or heart condition.")})}).observe(tour,{childList:true,subtree:true});
+});
+})();
+</script>
 </body>
 </html>

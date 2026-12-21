@@ -1256,5 +1256,17 @@ if(tour)new MutationObserver(()=>{tour.querySelectorAll(".txt").forEach(el=>{if(
 });
 })();
 </script>
+<style>
+/* 항상 밝은(흰색) 화면 */
+html,:root{color-scheme:light!important}
+/* 생활지수: 글자가 칸 안에 들어가도록 */
+.idx{gap:6px}
+.ix{padding:14px 2px 12px;align-content:start;min-width:0}
+.ix b,.ix span{display:block;max-width:100%;text-align:center}
+.ix b{white-space:nowrap}
+.ix span{white-space:normal;font-size:min(13.5px,3.9vw);line-height:1.2;word-break:keep-all}
+html[lang=en] .ix b{font-size:min(11.5px,3vw);letter-spacing:-.01em}
+html[lang=en] .ix span{font-size:min(12.5px,3.4vw);letter-spacing:-.02em}
+</style>
 </body>
 </html>

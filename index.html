@@ -1270,10 +1270,10 @@ html[lang=en] .ix span{font-size:min(12.5px,3.4vw);letter-spacing:-.02em}
 </style>
 <style>
 /* 앱 설치: 한 번에 설치하는 버튼 */
-.getapp{border:0;min-height:32px;padding:0 12px 0 9px;border-radius:99px;background:#3182f6;color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-left:8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.getapp svg{width:16px;height:16px}
+.getapp{border:0;width:34px;height:34px;padding:0;border-radius:50%;background:#3182f6;color:#fff;cursor:pointer;margin-left:8px;display:inline-grid;place-items:center;flex:none;box-shadow:0 2px 8px #3182f640}
+.getapp svg{width:18px;height:18px}
 .getapp[hidden]{display:none}
-@media (max-width:374px){body.can-install .bar-top .date{display:none}}
+@media (max-width:330px){body.can-install .bar-top .date{display:none}}
 #nudge{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;max-width:536px;margin:0 auto;background:#fff;color:#191f28;border-radius:20px;padding:16px;box-shadow:0 10px 36px #0003;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:start;animation:nup .35s ease-out}
 #nudge[hidden]{display:none}
 @keyframes nup{from{opacity:0;transform:translateY(16px)}}
@@ -1327,7 +1327,7 @@ const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 function sheet(kind){
 let el=document.getElementById("isheet");if(el)el.remove();
 el=document.createElement("div");el.id="isheet";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","isT");
-const steps=kind==="ios"?[
+const steps=kind==="done"?[]:kind==="ios"?[
 T(`화면 아래 공유 버튼 ${SH} 을 눌러요 (안 보이면 ⋯ → 공유)`,`Tap the Share button ${SH} at the bottom (or ⋯ → Share)`),
 T("‘홈 화면에 추가’를 눌러요","Tap “Add to Home Screen”"),
 T("오른쪽 위 ‘추가’를 누르면 끝!","Tap “Add” in the top corner. Done!")]
@@ -1339,8 +1339,8 @@ T("열린 화면에서 ‘앱 설치’ 버튼을 다시 눌러요","Tap the “
 T("브라우저 메뉴(⋮ 또는 ≡)를 눌러요","Open the browser menu (⋮ or ≡)"),
 T("‘앱 설치’ 또는 ‘홈 화면에 추가’를 눌러요","Tap “Install app” or “Add to Home screen”"),
 T("‘설치’를 누르면 끝!","Tap “Install”. Done!")];
-const sub=kind==="ios"?T("아이폰은 애플 정책상 웹사이트가 직접 설치할 수 없어서, 세 번만 눌러 주세요.","Apple doesn't let websites install themselves on iPhone, so it takes three taps."):kind==="inapp"?T("이 앱 안의 브라우저에서는 설치가 안 돼요.","Apps can't be installed from inside this app's browser."):T("이 브라우저는 바로 설치를 지원하지 않아요.","This browser doesn't support one-tap install.");
-el.innerHTML=`<div class="s"><h3 id="isT">${T("홈 화면에 숨지도 추가하기","Add Sumjido to your home screen")}</h3><p class="sub">${sub}</p><ol>${steps.map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join("")}</ol><button type="button" class="ok">${T("알겠어요","Got it")}</button></div>`;
+const sub=kind==="done"?T("홈 화면에서 숨지도 아이콘을 눌러 열어 주세요.","Open Sumjido from its icon on your home screen."):kind==="ios"?T("아이폰은 애플 정책상 웹사이트가 직접 설치할 수 없어서, 세 번만 눌러 주세요.","Apple doesn't let websites install themselves on iPhone, so it takes three taps."):kind==="inapp"?T("이 앱 안의 브라우저에서는 설치가 안 돼요.","Apps can't be installed from inside this app's browser."):T("이 브라우저는 바로 설치를 지원하지 않아요.","This browser doesn't support one-tap install.");
+el.innerHTML=`<div class="s"><h3 id="isT">${kind==="done"?T("이미 설치돼 있어요","Already installed"):T("홈 화면에 숨지도 추가하기","Add Sumjido to your home screen")}</h3><p class="sub">${sub}</p><ol>${steps.map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join("")}</ol><button type="button" class="ok">${T("알겠어요","Got it")}</button></div>`;
 document.body.append(el);
 const close=()=>{el.remove();document.removeEventListener("keydown",esc)},esc=e=>{if(e.key==="Escape")close()};
 el.addEventListener("click",e=>{if(e.target===el||e.target.closest(".ok"))close()});document.addEventListener("keydown",esc);
@@ -1348,7 +1348,7 @@ el.querySelector(".ok").focus();gc("install-sheet-"+kind);
 }
 async function install(from){
 gc("install-click-"+from);
-if(installed()){refresh();return}
+if(installed()){sheet("done");return}
 if(inApp){openExternal();return}
 if(!dp&&!ios){for(let i=0;i<12&&!dp;i++)await new Promise(r=>setTimeout(r,100))}
 if(dp){const e=dp;dp=null;try{e.prompt();const r=await e.userChoice;if(r.outcome==="accepted"){S.done=S.off=true;save();gc("install-accepted");refresh()}else gc("install-dismissed")}catch(err){sheet("menu")}return}
@@ -1359,14 +1359,14 @@ let top=null,nudge=null;
 function refresh(){
 const on=!installed();
 document.body.classList.toggle("can-install",on);
-if(top)top.hidden=!on;
+if(top)top.hidden=standalone();
 const card=document.getElementById("instBtn")?.closest(".card");if(card&&!on)card.hidden=true;
 if(nudge&&!on)nudge.hidden=true;
 }
 addEventListener("DOMContentLoaded",()=>{
 // 위쪽 '앱 설치' 버튼 (항상)
 top=document.createElement("button");top.type="button";top.className="getapp";
-top.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${T("앱 설치","Get app")}`;
+top.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;top.setAttribute("aria-label",T("앱 설치","Install app"));top.title=T("앱 설치","Install app");
 top.addEventListener("click",()=>install("top"));
 const lang=document.querySelector(".bar-top .lang"),date=document.querySelector(".bar-top .date");
 if(lang)lang.before(top);else date?.after(top);

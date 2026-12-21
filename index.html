@@ -1017,5 +1017,230 @@ if(f){const a=document.createElement("button");a.type="button";a.textContent=T("
  a.addEventListener("click",start);f.append(a)}
 });
                   </script>
+<style>
+/* ===== A. 파스텔 (포근한) — 어르신 ===== */
+html[data-theme=pastel]{color-scheme:light;--bg:#fff6ee;--card:#fffdfb;--ink:#3b2f2a;--soft:#8f7d73;--fill:#fbeee2;--line:#f2e3d5;--acc:#ff7a59;--g1:#4ea4ff;--g2:#22bb85;--g3:#ffa928;--g4:#ff6470}
+html[data-theme=pastel] body{background:radial-gradient(90% 50% at 100% 0,#ffe1cf,transparent 70%),radial-gradient(80% 40% at 0 10%,#e5f0ff,transparent 70%),var(--bg) no-repeat}
+html[data-theme=pastel] .bar-top{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+html[data-theme=pastel] .logo i{color:var(--acc)}
+html[data-theme=pastel] .card{border-radius:30px;box-shadow:0 14px 34px -18px #d79a7a66;border:1px solid #f6e7da}
+html[data-theme=pastel] .regs button{background:#fff;color:#8f7d73;border:1px solid #f2e3d5;box-shadow:none}
+html[data-theme=pastel] .regs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 8px 16px -8px var(--acc)}
+html[data-theme=pastel] .regs .geo{color:var(--acc)}
+html[data-theme=pastel] .seg{background:#fbeee2}
+html[data-theme=pastel] .hi{color:#3b2f2a}
+html[data-theme=pastel] nav.tabs{background:#fffdfb;border-color:#f2e3d5}
+html[data-theme=pastel] nav.tabs a[aria-current=page]{color:var(--acc)}
+html[data-theme=pastel] .ix{border-radius:22px}
+html[data-theme=pastel] .hero{border-radius:36px;background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 30%,#fff),color-mix(in srgb,var(--tint) 14%,#fff))!important;color:#3b2f2a;box-shadow:0 18px 36px -20px color-mix(in srgb,var(--tint) 80%,transparent);border:1px solid color-mix(in srgb,var(--tint) 25%,#fff)}
+html[data-theme=pastel] .hero::after{opacity:0}
+html[data-theme=pastel] .hero .g{color:color-mix(in srgb,var(--tint) 80%,#000);text-shadow:none}
+html[data-theme=pastel] .hero .v{background:#fff9;color:#3b2f2a}
+html[data-theme=pastel] .hero .loc::before{background:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 25%,transparent)}
+html[data-theme=pastel] .hero .msg{background:#fffc;border-color:#fff;color:#3b2f2a}
+html[data-theme=pastel] .face{filter:drop-shadow(0 8px 14px color-mix(in srgb,var(--tint) 40%,transparent))}
+html[data-theme=pastel] .face>circle{fill:color-mix(in srgb,var(--tint) 55%,#fff)}
+html[data-theme=pastel] .card h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+/* ===== B. 다크 (밤하늘) — 청소년 ===== */
+html[data-theme=dark]{color-scheme:dark;--bg:#0a0f1e;--card:#ffffff0d;--ink:#eef2ff;--soft:#9aa5c6;--fill:#ffffff12;--line:#ffffff17;--acc:#8aa4ff}
+html[data-theme=dark] body{background:radial-gradient(70% 40% at 85% 0,color-mix(in srgb,var(--tint) 45%,transparent),transparent 70%),radial-gradient(60% 35% at 0 25%,#5b3df555,transparent 70%),linear-gradient(#0a0f1e,#0d1326) no-repeat;background-attachment:fixed}
+html[data-theme=dark] .bar-top{background:#0a0f1e99}
+html[data-theme=dark] .card{background:#ffffff0d;border:1px solid #ffffff14;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 40px -20px #000c}
+html[data-theme=dark] .hero{box-shadow:0 0 60px -10px color-mix(in srgb,var(--tint) 80%,transparent),inset 0 1px 0 #ffffff40}
+html[data-theme=dark] .regs button{background:#ffffff10;color:#9aa5c6;border:1px solid #ffffff12}
+html[data-theme=dark] .regs button[aria-pressed=true]{background:#eef2ff;color:#0a0f1e}
+html[data-theme=dark] .ix svg{background:#ffffff14;box-shadow:none}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#ffffff22;color:#fff;box-shadow:none}
+html[data-theme=dark] nav.tabs{background:#0d1326d9;backdrop-filter:blur(16px);border-color:#ffffff14}
+html[data-theme=dark] .season{background:linear-gradient(135deg,#1e2a55,#ffffff0d 70%)}
+/* ===== C. 미니멀 (깔끔한 흑백) — 성인 ===== */
+html[data-theme=minimal]{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#111111;--soft:#767676;--fill:#f4f4f4;--line:#e8e8e8;--acc:#111111}
+html[data-theme=minimal] body{background:#fff}
+html[data-theme=minimal] .bar-top{background:#ffffffe6;border-bottom:1px solid #eee}
+html[data-theme=minimal] .logo i{color:#111}
+html[data-theme=minimal] .card{border-radius:0;box-shadow:none;border-top:1px solid #e8e8e8;padding:26px 4px;margin-top:0}
+html[data-theme=minimal] .card h3{font-size:13px;font-weight:700;letter-spacing:.06em;color:#767676;margin-bottom:2px}
+html[data-theme=minimal] .hero{background:#fff!important;color:#111;box-shadow:none;border-radius:0;padding:12px 4px 26px}
+html[data-theme=minimal] .hero::before,html[data-theme=minimal] .hero::after{display:none}
+html[data-theme=minimal] .hero .loc::before{background:var(--tint);box-shadow:none}
+html[data-theme=minimal] .hero .g{font-size:76px;color:var(--tint);text-shadow:none;letter-spacing:-.06em}
+html[data-theme=minimal] .hero .v{background:none;padding:0;font-size:18px;color:#111;backdrop-filter:none}
+html[data-theme=minimal] .hero .msg{background:#f4f4f4;border:0;color:#111;border-radius:12px;backdrop-filter:none}
+html[data-theme=minimal] .face{filter:none;opacity:.95}
+html[data-theme=minimal] .face>circle{fill:color-mix(in srgb,var(--tint) 18%,#fff)}
+html[data-theme=minimal] .regs button{background:#fff;border:1px solid #e3e3e3;box-shadow:none;color:#555}
+html[data-theme=minimal] .regs button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+html[data-theme=minimal] .ix{background:#f6f6f6!important;border-radius:12px}
+html[data-theme=minimal] .ix svg{box-shadow:none}
+html[data-theme=minimal] nav.tabs{background:#fff;box-shadow:none;border-top:1px solid #e8e8e8}
+html[data-theme=minimal] .hi{font-size:28px;letter-spacing:-.03em}
+html[data-theme=minimal] .season{background:#f6f6f6;border-radius:14px;border:0;padding:20px}
+/* ===== E. 네오 팝 (굵은 테두리) — 어린이 ===== */
+html[data-theme=pop]{color-scheme:light;--bg:#fff3cf;--card:#ffffff;--ink:#111111;--soft:#4a4a4a;--fill:#fff8e3;--line:#111111;--acc:#ff4f8b;--g1:#3d7bff;--g2:#00b86b;--g3:#ff9f0a;--g4:#ff3b4f}
+html[data-theme=pop] body{background:var(--bg);background-image:radial-gradient(#11111114 1.2px,transparent 1.4px);background-size:18px 18px}
+html[data-theme=pop] .bar-top{background:#fff3cfe6;border-bottom:2.5px solid #111}
+html[data-theme=pop] .logo{font-weight:900}
+html[data-theme=pop] .logo i{color:var(--acc)}
+html[data-theme=pop] .card{border:2.5px solid #111;border-radius:20px;box-shadow:5px 5px 0 #111}
+html[data-theme=pop] .card h3{font-weight:900}
+html[data-theme=pop] .hero{background:var(--tint)!important;border:2.5px solid #111;border-radius:24px;box-shadow:6px 6px 0 #111}
+html[data-theme=pop] .hero::before,html[data-theme=pop] .hero::after{display:none}
+html[data-theme=pop] .hero .g{font-weight:900;text-shadow:3px 3px 0 #111;-webkit-text-stroke:1.5px #111}
+html[data-theme=pop] .hero .v,html[data-theme=pop] .hero .msg{background:#fff;color:#111;border:2px solid #111;backdrop-filter:none}
+html[data-theme=pop] .hero .loc{color:#111}
+html[data-theme=pop] .hero .loc::before{background:#111;box-shadow:none}
+html[data-theme=pop] .face{filter:drop-shadow(3px 3px 0 #111)}
+html[data-theme=pop] .regs button{background:#fff;color:#111;border:2px solid #111;box-shadow:2px 2px 0 #111;font-weight:700}
+html[data-theme=pop] .regs button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:3px 3px 0 #111}
+html[data-theme=pop] .seg{background:#fff8e3;border:2px solid #111}
+html[data-theme=pop] .seg button[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}
+html[data-theme=pop] .ix{border:2px solid #111}
+html[data-theme=pop] .ix svg{box-shadow:none;border:2px solid #111}
+html[data-theme=pop] .fc .best,html[data-theme=pop] .days div{border:2px solid #111}
+html[data-theme=pop] .hrs i{border:1.5px solid #111}
+html[data-theme=pop] nav.tabs{background:#fff;border:2.5px solid #111;box-shadow:4px 4px 0 #111}
+html[data-theme=pop] nav.tabs a[aria-current=page]{color:var(--acc)}
+html[data-theme=pop] .lang{border:2px solid #111;background:#fff}
+/* 나이대 선택 */
+.inp .numrow{display:none}
+#grp[hidden],#obG[hidden]{display:none}
+.ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ages button{min-height:64px;border:0;border-radius:16px;background:var(--fill);color:var(--soft);cursor:pointer;display:grid;place-items:center;gap:1px;padding:8px 2px;font-size:15px;font-weight:800;line-height:1.2}
+.ages button small{font-size:11.5px;font-weight:600;opacity:.85}
+.ages button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.conds button{min-height:38px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--soft);padding:0 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+.conds button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));border-color:var(--acc);color:var(--ink)}
+.conds button[aria-pressed=true]::before{content:"✓ "}
+.conds button[hidden]{display:none}
+.agehint{font-size:12.5px;color:var(--soft);margin-top:8px}
+#ob .ages button{background:var(--card)}#ob .ages button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#ob .conds{margin-top:10px}
+.tipcard .gtag{display:none}
+.tipcard .atag{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;color:var(--dot,var(--acc));background:color-mix(in srgb,var(--dot,var(--acc)) 13%,var(--card))}
+.tips li.age{font-weight:700;color:var(--ink)}
+/* 실시간 자료만 사용: 불러오는 중 / 실패 */
+.hero .hs{display:none;position:absolute;inset:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;color:#fff}
+.hero.wait .hs,.hero.fail .hs{display:flex}
+.hero.wait>.row,.hero.wait>.msg,.hero.fail>.row,.hero.fail>.msg{visibility:hidden}
+.hero.wait,.hero.fail{background:linear-gradient(160deg,#9aa4b0,#6b7684)!important}
+.hero .hs b{font-size:18px}.hero .hs span{font-size:14px;opacity:.9}
+.hero .hs i{width:30px;height:30px;border-radius:50%;border:3.5px solid #ffffff55;border-top-color:#fff;animation:hsr .9s linear infinite}
+.hero.fail .hs i{display:none}
+.hero .hs button{margin-top:6px;min-height:40px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:#333;font-weight:800;cursor:pointer}
+.hero.wait .hs button{display:none}
+@keyframes hsr{to{transform:rotate(1turn)}}
+body.nodata #idx,body.nodata #tips,body.nodata .who{opacity:.3;filter:grayscale(1)}
+/* 어르신: 글자 크게, 대비 높게 */
+html[data-age=senior] .app,html[data-age=senior] .bar-top{zoom:1.12}
+html[data-age=senior][data-theme=pastel]{--soft:#5d4d45}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const EN=()=>document.documentElement.lang==="en",T=(k,e)=>EN()?e:k;
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const html=document.documentElement;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AG={
+ kid:{ko:"어린이",en:"Kids",sub:["12세 이하","under 13"],theme:"pop",base:"sens"},
+ teen:{ko:"청소년",en:"Teens",sub:["13–18세","13–18"],theme:"dark",base:"all"},
+ adult:{ko:"성인",en:"Adults",sub:["19–64세","19–64"],theme:"minimal",base:"all"},
+ senior:{ko:"어르신",en:"Seniors",sub:["65세 이상","65+"],theme:"pastel",base:"sens"}
+};
+// 나이대별 맞춤 한마디 [좋음, 보통, 나쁨, 매우나쁨]
+const TIP={
+ kid:[["바깥에서 마음껏 뛰어놀아도 좋아요!","Great day to run and play outside!"],["놀다가 목이 따갑거나 기침이 나면 잠깐 쉬어요.","If your throat feels scratchy or you cough while playing, take a break."],["오늘은 바깥 놀이 대신 실내에서 놀아요. 나갈 땐 얼굴에 맞는 어린이용 마스크를 써요.","Play inside today. If you go out, wear a kids' mask that fits your face."],["밖에 나가지 말고 실내에서 놀아요. 숨쉬기 힘들거나 기침이 나면 어른에게 바로 말해요.","Stay and play inside. Tell a grown-up right away if it's hard to breathe or you keep coughing."]],
+ teen:[["체육·동아리 실외 활동 모두 좋아요.","PE and outdoor club activities are all fine."],["운동하다 목이 따갑거나 기침이 나면 강도를 낮춰요.","If your throat hurts or you cough during sports, ease off."],["체육·야외 운동은 실내로 바꾸고, 등하교·학원 이동 땐 KF80 마스크를 챙겨요.","Move PE and workouts indoors, and wear a KF80 mask to school and academy."],["실외 체육·동아리 활동은 쉬어요. 이동할 땐 KF80 이상 마스크를 꼭 써요.","Skip outdoor PE and clubs. Always wear a KF80+ mask when you're out."]],
+ adult:[["출퇴근길 걷거나 자전거 타기 좋은 날이에요.","A good day to walk or bike to work."],["민감하다면 출퇴근길 마스크를 챙겨요.","If you're sensitive, bring a mask for your commute."],["출퇴근·외근 땐 KF80 마스크를 쓰고, 러닝은 실내에서 해요.","Wear a KF80 mask on your commute and run indoors."],["가능하면 실내에서 일하고, 외출 땐 KF80 이상 마스크를 써요.","Work indoors if you can, and wear a KF80+ mask outside."]],
+ senior:[["산책하기 좋은 날이에요. 물을 자주 드세요.","A good day for a walk. Drink water often."],["산책은 짧게 하고, 숨이 차면 바로 쉬세요.","Keep walks short, and rest as soon as you feel out of breath."],["산책·운동은 실내에서 하세요. 꼭 나가야 하면 마스크를 쓰되, 숨쉬기 힘들면 무리하지 마세요.","Walk and exercise indoors. If you must go out, wear a mask, but don't push it if breathing feels hard."],["외출을 삼가고 실내에 머무르세요. 가슴 답답함이나 숨참이 있으면 바로 진료를 받으세요.","Stay indoors. See a doctor right away for chest tightness or shortness of breath."]]
+};
+let S={a:"",p:false,ill:false};try{S={...S,...JSON.parse(localStorage.getItem("sumjido_age")||"{}")}}catch(e){}
+const saveS=()=>{try{localStorage.setItem("sumjido_age",JSON.stringify(S))}catch(e){}};
+const grpFor=()=>S.ill?"ill":(AG[S.a]?.base==="sens"||S.p)?"sens":"all";
+// 나이대 + 상태 선택 UI (오늘 화면과 환영 화면에서 같이 씀)
+const ui=()=>{
+ const w=document.createElement("div");
+ w.innerHTML=`<div class="ages" role="group">${Object.entries(AG).map(([k,a])=>`<button type="button" data-age="${k}" aria-pressed="false">${T(a.ko,a.en)}<small>${T(a.sub[0],a.sub[1])}</small></button>`).join("")}</div>
+<div class="conds"><button type="button" data-c="p" aria-pressed="false">${T("임산부","Pregnant")}</button><button type="button" data-c="ill" aria-pressed="false">${T("호흡기·심장 질환","Lung or heart condition")}</button></div>`;
+ return w;
+};
+const sync=()=>{
+ document.querySelectorAll(".ages [data-age]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.age===S.a));
+ document.querySelectorAll(".conds [data-c]").forEach(b=>{b.setAttribute("aria-pressed",!!S[b.dataset.c]);if(b.dataset.c==="p")b.hidden=S.a==="kid"||S.a==="senior"});
+};
+const tipsEl=document.getElementById("tips"),card=tipsEl?.closest(".card");
+let atag=null;
+const tagText=()=>{const a=AG[S.a];if(!a)return"";const x=[T(a.ko,a.en)];if(S.p)x.push(T("임산부","pregnant"));if(S.ill)x.push(T("호흡기·심장","lung/heart"));return EN()?`For: ${x.join(", ")}`:`${x.join("·")} 맞춤`};
+const KIDRE=/아이|어린이집|children|kids|daycare/i;
+const prune=()=>{if(tipsEl&&(S.a==="senior"||(S.a==="adult"&&S.p)||S.a==="teen"))tipsEl.querySelectorAll("li:not(.age)").forEach(l=>{if(KIDRE.test(l.textContent))l.remove()})};
+const ageTip=()=>{
+ if(!tipsEl||!TIP[S.a])return;
+ tipsEl.querySelector("li.age")?.remove();
+ const g=document.getElementById("gOut")?.textContent||"";
+ const i=Math.max(0,["좋음","보통","나쁨","매우나쁨","Good","Moderate","Bad","Very bad"].indexOf(g)%4);
+ const li=document.createElement("li");li.className="age";const[ko,en]=TIP[S.a][i];li.textContent=T(ko,en);tipsEl.prepend(li);
+};
+const apply=()=>{
+ const a=AG[S.a];
+ if(a){html.dataset.theme=a.theme;html.dataset.age=S.a}else{delete html.dataset.theme;delete html.dataset.age}
+ const g=grpFor();if(a){const b=document.querySelector(`#grp [data-g="${g}"]`);if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}
+ sync();if(atag)atag.textContent=tagText();
+ if(tipsEl){tipsEl.querySelector("li.age")?.remove();prune();ageTip()}
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",{dark:"#0a0f1e",pop:"#fff3cf",minimal:"#ffffff",pastel:"#fff6ee"}[html.dataset.theme]||"#3182f6");
+};
+const pick=e=>{
+ const b=e.target.closest("button");if(!b)return false;
+ if(b.dataset.age){S.a=b.dataset.age;if(S.a==="kid"||S.a==="senior")S.p=false;gc("age-"+S.a)}
+ else if(b.dataset.c){S[b.dataset.c]=!S[b.dataset.c]}
+ else return false;
+ saveS();apply();return true;
+};
+// 오늘 화면: '누가 외출하나요?' 자리를 나이대 선택으로
+const grp=document.getElementById("grp"),gl=document.getElementById("grpL");
+if(grp){
+ grp.hidden=true;if(gl)gl.textContent=T("누구를 위한 정보인가요?","Who is this for?");
+ const w=ui();grp.after(w);
+ const hint=document.createElement("p");hint.className="agehint";hint.textContent=T("나이대에 맞게 행동 요령과 화면 디자인이 바뀌어요.","Advice and the look of the app change to fit the age group.");w.append(hint);
+ w.addEventListener("click",e=>{if(!pick(e))return;if(!e.isTrusted||!card)return;
+  setTimeout(()=>{card.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash")},60)});
+}
+if(card){const h=card.querySelector("h3");atag=document.createElement("span");atag.className="atag";h?.append(atag)}
+if(tipsEl)new MutationObserver(()=>{prune();if(TIP[S.a]&&!tipsEl.querySelector("li.age"))ageTip()}).observe(tipsEl,{childList:true,subtree:true,characterData:true});
+// 환영 화면 2단계: '누구를 위해 확인하나요?'를 나이대 선택으로
+const obG=document.getElementById("obG");
+if(obG){
+ const q=obG.previousElementSibling;if(q)q.textContent=T("나이대를 골라 주세요","Choose an age group");
+ obG.hidden=true;const w=ui();obG.after(w);w.addEventListener("click",e=>pick(e));
+ document.getElementById("obGo")?.addEventListener("click",()=>setTimeout(apply,0));
+}
+// 환영 화면 소개 문구: 직접 입력 → 실시간
+document.querySelectorAll("#ob .feat span").forEach(s=>{if(/농도만 넣으면|instantly/.test(s.textContent))s.textContent=T("실시간 농도로 외출·마스크·환기를 알려 줘요","Live PM2.5 tells you about going out, masks and windows")});
+// 사용법 안내 문구 맞추기
+const TR=[[/^누가 외출하나요\?$|^Who's going out\?$/,["누구를 위한 정보인가요?","Who is this for?"]],
+ [/^아이·어르신·임산부나|^Choose sensitive groups/,["나이대를 고르면 행동 요령과 화면 디자인이 그 나이에 맞게 바뀌어요. 임산부나 호흡기·심장 질환도 고를 수 있어요.","Pick an age group and the advice and design change to fit it. You can also choose pregnancy or a lung or heart condition."]],
+ [/^색과 표정이 오늘의 등급이에요|^The color and face show/,["색과 표정이 오늘의 등급이에요. 농도는 실시간 자료로 자동으로 채워져요.","The color and face show today's grade. The PM2.5 value comes from live data automatically."]]];
+const tour=document.getElementById("tour");
+if(tour)new MutationObserver(()=>{tour.querySelectorAll("h3,.txt").forEach(el=>{for(const[re,[k,e]]of TR)if(re.test(el.textContent.trim())){const v=T(k,e);if(el.textContent!==v)el.textContent=v}})}).observe(tour,{childList:true,subtree:true});
+// 실시간 자료만: 불러오는 중·실패 상태
+const hero=document.getElementById("hero"),src=document.querySelector(".src");
+if(hero&&src){
+ const hs=document.createElement("div");hs.className="hs";hs.setAttribute("role","status");
+ hs.innerHTML=`<i></i><b></b><span></span><button type="button">${T("다시 시도","Try again")}</button>`;hero.append(hs);
+ hs.querySelector("button").addEventListener("click",()=>document.getElementById("srcBtn")?.click());
+ let st="";
+ const check=()=>{
+  const t=src.textContent;const s=/불러오지 못|Couldn't load/.test(t)?"fail":/불러오는 중|Loading/.test(t)?"wait":"ok";
+  if(s===st)return;st=s;
+  hero.classList.toggle("wait",s==="wait");hero.classList.toggle("fail",s==="fail");document.body.classList.toggle("nodata",s!=="ok");
+  hs.querySelector("b").textContent=s==="fail"?T("지금은 공기 정보를 불러올 수 없어요","Can't load air data right now"):T("실시간 공기 정보를 불러오는 중…","Loading live air data…");
+  hs.querySelector("span").textContent=s==="fail"?T("인터넷 연결을 확인하고 다시 시도해 주세요.","Check your connection and try again."):"";
+  if(s==="fail"){gc("data-fail");const b=src.querySelector("b");if(b)b.textContent=T("실시간 정보를 불러오지 못했어요","Couldn't load live data")}
+ };
+ check();new MutationObserver(check).observe(src,{childList:true,subtree:true,characterData:true});
+ const lab=document.querySelector('.inp .lab label');if(lab)lab.textContent=T("실시간 초미세먼지 (µg/m³)","Live PM2.5 (µg/m³)");
+}
+apply();
+});
+</script>
 </body>
 </html>

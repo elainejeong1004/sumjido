@@ -1823,5 +1823,151 @@ const addRow=()=>{const sec=document.getElementById("v-set");if(!sec||sec.queryS
 const vs=document.getElementById("v-set");if(vs){new MutationObserver(addRow).observe(vs,{childList:true});addRow()}
 });
   </script>
+<style>
+/* 내 정보: 직접 적는 프로필 */
+.me-f{display:grid;gap:14px;margin-top:14px}
+.me-f label{display:grid;gap:6px;font-size:14.5px;font-weight:700}
+.me-f input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:16px;font-weight:500;color:var(--ink)}
+.me-f input:focus{outline:none;border-color:#3182f6}
+.me-f .ok{font-size:12.5px;font-weight:600;color:#3182f6;min-height:18px}
+.me-f .ok.no{color:var(--soft)}
+.me-f .ok:empty{display:none}
+#actc .me-type{display:flex;gap:8px;margin-top:12px}
+#actc .me-type input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink)}
+#actc .me-type input:focus{outline:none;border-color:#3182f6}
+#actc .me-type button{flex:none;border:0;border-radius:12px;background:#3182f6;color:#fff;font-weight:800;padding:0 14px;cursor:pointer}
+#actc .me-tip{font-size:12.5px;color:var(--soft);margin-top:6px;min-height:16px}
+.me-f .sv{min-height:50px;border:0;border-radius:14px;background:#3182f6;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.me-f .done{font-size:13.5px;color:#03b26c;font-weight:700;text-align:center;min-height:20px}
+#ob .me-f input{background:var(--card);border-color:transparent}
+.me-sum{display:flex;align-items:center;gap:12px;margin-top:2px}
+.me-sum p{flex:1;font-size:14.5px;font-weight:600;line-height:1.45}
+.me-sum p span{display:block;font-size:12.5px;color:var(--soft);font-weight:500}
+.me-sum button{flex:none;border:0;min-height:38px;padding:0 14px;border-radius:12px;background:var(--fill);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.hi .nm{color:#3182f6;font:inherit;display:inline}
+/* 도우미 버튼: 아래 메뉴 오른쪽 끝에 맞춤 */
+#hb{width:48px;height:48px;box-shadow:0 6px 18px #3182f64d}
+#hb svg{width:22px;height:22px}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k,$=i=>document.getElementById(i),q=s=>document.querySelector(s);
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const KEY="sumjido_me";
+let ME={name:"",age:"",place:"",health:"",acts:""};try{ME={...ME,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ME))}catch(e){}};
+// ---------- 적은 내용 이해하기 ----------
+const REG={서울:["서울","seoul","강남","서초","송파","용산","마포","종로","노원","강서","관악","성북","강동","영등포","동작","은평","광진","성동","중랑","도봉","강북","서대문","구로","금천","양천","gangnam","yongsan","mapo","itaewon","hongdae"],
+부산:["부산","busan","pusan","해운대","haeundae"],대구:["대구","daegu"],인천:["인천","incheon","송도","songdo"],광주:["광주광역","광주시","gwangju"],대전:["대전","daejeon"],울산:["울산","ulsan"],세종:["세종","sejong"],
+경기:["경기","gyeonggi","수원","성남","분당","판교","고양","일산","용인","부천","안양","화성","평택","파주","김포","의정부","하남","suwon","seongnam","bundang","pangyo","goyang","ilsan","yongin","bucheon","anyang"],
+강원:["강원","gangwon","춘천","강릉","원주","속초","chuncheon","gangneung","wonju"],충북:["충북","충청북","chungbuk","north chungcheong","청주","충주","cheongju"],충남:["충남","충청남","chungnam","south chungcheong","천안","아산","cheonan","asan"],
+전북:["전북","전라북","jeonbuk","north jeolla","전주","군산","익산","jeonju"],전남:["전남","전라남","jeonnam","south jeolla","목포","여수","순천","mokpo","yeosu"],
+경북:["경북","경상북","gyeongbuk","north gyeongsang","포항","경주","구미","안동","pohang","gyeongju"],경남:["경남","경상남","gyeongnam","south gyeongsang","창원","김해","진주","거제","changwon","gimhae"],제주:["제주","jeju","서귀포"]};
+function pPlace(t){t=(t||"").toLowerCase();if(!t.trim())return null;
+ // '광주'만 적으면 광주광역시로
+ if(/광주/.test(t)&&!/경기/.test(t))return"광주";
+ for(const[r,ws]of Object.entries(REG))if(ws.some(w=>t.includes(w)))return r;return null}
+function pAge(t){t=(t||"").toLowerCase();const m=t.match(/\d+/);let n=m?+m[0]:NaN;
+ if(isNaN(n)){if(/초등|elementary|유치원|kindergarten/.test(t))n=10;else if(/중학|고등|middle|high school|teen/.test(t))n=16;else if(/대학|college|university|직장|회사/.test(t))n=25;else if(/어르신|노인|은퇴|retired|senior/.test(t))n=70}
+ if(isNaN(n)||n<1||n>120)return null;return n<=12?"kid":n<=18?"teen":n<65?"adult":"senior"}
+function pHealth(t){t=(t||"").toLowerCase().trim();const r={p:false,ill:false};if(!t||/^(없|아니|no\b|none|nope|n\/a|nothing|건강)/.test(t))return r;
+ r.ill=/천식|copd|폐|심장|호흡기|기관지|협심증|부정맥|asthma|lung|heart|cardi|bronch|respirat/.test(t);
+ r.p=/임신|임산부|pregnan|expecting/.test(t);return r}
+const ACT={run:/러닝|달리기|조깅|마라톤|뛰|런닝|run|jog|marathon/,pe:/체육|운동장|체육교사|\bpe\b|p\.e|gym class|physical ed|coach/,bike:/자전거|라이딩|따릉이|bike|biking|cycl/,hike:/등산|산행|트레킹|둘레길|hike|hiking|trek/,
+ dog:/강아지|반려견|댕댕|개 산책|dog|puppy/,kids:/아이|애들|놀이터|육아|자녀|kid|child|toddler|playground/,work:/근무|배달|공사|현장|택배|주차|농사|경비|delivery|construction|outdoor work|work outside|farm|courier/};
+function pActs(t){t=(t||"").toLowerCase();return Object.keys(ACT).filter(k=>ACT[k].test(t))}
+const AGEN={kid:["어린이","child"],teen:["청소년","teen"],adult:["성인","adult"],senior:["어르신","senior"]};
+const ACTN={run:["러닝","running"],pe:["야외 체육수업","outdoor PE"],bike:["자전거","cycling"],hike:["등산","hiking"],dog:["반려견 산책","dog walks"],kids:["아이 바깥놀이","kids' play"],work:["야외 근무","outdoor work"]};
+const hon=n=>n+"님";
+const RE={서울:"Seoul",부산:"Busan",대구:"Daegu",인천:"Incheon",광주:"Gwangju",대전:"Daejeon",울산:"Ulsan",세종:"Sejong",경기:"Gyeonggi",강원:"Gangwon",충북:"Chungbuk",충남:"Chungnam",전북:"Jeonbuk",전남:"Jeonnam",경북:"Gyeongbuk",경남:"Gyeongnam",제주:"Jeju"};
+// 칸마다 '이렇게 알아들었어요' 문장
+function heard(k,v){
+ if(!v.trim())return["",0];
+ if(k==="name")return[T(`${hon(v.trim())}이라고 부를게요`,`I'll call you ${v.trim()}`),1];
+ if(k==="age"){const a=pAge(v);return a?[T(`✓ ${AGEN[a][0]} 기준으로 알려 드릴게요`,`✓ Advice for a ${AGEN[a][1]}`),1]:[T("숫자로 적어 주세요 (예: 17)","Please enter a number (e.g. 17)"),0]}
+ if(k==="place"){const r=pPlace(v);return r?[T(`✓ ${r} 공기를 보여 드릴게요`,`✓ Showing air for ${RE[r]}`),1]:[T("시·도나 도시 이름으로 적어 주세요 (예: 서울, 수원)","Try a city or province (e.g. Seoul, Suwon)"),0]}
+ if(k==="health"){const h=pHealth(v);const x=[];if(h.ill)x.push(T("호흡기·심장 질환","lung/heart condition"));if(h.p)x.push(T("임신","pregnancy"));
+  return x.length?[T(`✓ ${x.join("·")}을 고려할게요`,`✓ I'll take your ${x.join(" and ")} into account`),1]:[T("✓ 특별히 고려할 건강 상태는 없어요","✓ No special health condition noted"),1]}
+ if(k==="acts"){const a=pActs(v);return a.length?[T(`✓ ${a.map(x=>ACTN[x][0]).join(", ")}`,`✓ ${a.map(x=>ACTN[x][1]).join(", ")}`),1]:[T("러닝, 자전거, 등산, 강아지 산책 같은 말로 적어 주세요","Try words like running, cycling, hiking or dog walks"),0]}
+ return["",0]}
+const FIELDS=[["name",T("이름","Your name"),T("예: 상효, Elaine","e.g. Elaine, 상효"),"text"],
+["age",T("나이","Your age"),T("예: 17","e.g. 17"),"text"],
+["place",T("사는 곳","Where you live"),T("예: 서울 용산구, 수원, Busan","e.g. Seoul, Suwon, 부산"),"text"],
+["health",T("건강 상태","Your health"),T("예: 천식이 있어요 / 임신 중 / 없음","e.g. I have asthma / pregnant / none"),"text"],
+["acts",T("밖에서 주로 하는 일","What you usually do outside"),T("예: 아침마다 러닝, 강아지 산책","e.g. morning runs, walking my dog"),"text"]];
+function form(where){
+ const f=document.createElement("div");f.className="me-f";f.dataset.where=where;
+ f.innerHTML=FIELDS.map(([k,l,ph,ty])=>`<label>${l}<input data-me="${k}" type="${ty}" ${k==="age"?'inputmode="numeric"':""} maxlength="${k==="name"?20:80}" placeholder="${ph}" autocomplete="${k==="name"?"given-name":"off"}"><span class="ok"></span></label>`).join("")+(where==="set"?`<button type="button" class="sv">${T("저장하기","Save")}</button><p class="done" aria-live="polite"></p>`:"");
+ f.querySelectorAll("input").forEach(i=>{i.value=ME[i.dataset.me]||"";const up=()=>{const[t,ok]=heard(i.dataset.me,i.value),o=i.nextElementSibling;o.textContent=t;o.classList.toggle("no",!ok)};i.addEventListener("input",up);up()});
+ f.querySelector(".sv")?.addEventListener("click",()=>{read(f);applyMe();gc("me-save-set");f.querySelector(".done").textContent=T("저장했어요! 오늘 화면이 내게 맞게 바뀌었어요.","Saved! The Today screen now fits you.")});
+ return f}
+const read=f=>{f.querySelectorAll("input").forEach(i=>ME[i.dataset.me]=i.value.trim().slice(0,80));save()};
+// ---------- 적은 내용을 앱에 적용 ----------
+function applyMe(){
+ const r=pPlace(ME.place);if(r){const b=q(`#regs [data-s="${r}"]`);if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}
+ const a=pAge(ME.age);if(a)q(`#v-today .ages [data-age="${a}"]`)?.click();
+ const h=pHealth(ME.health);
+ if(ME.health.trim()||a)for(const c of["p","ill"]){const b=q(`#v-today .conds [data-c="${c}"]`);if(b&&!b.hidden&&(b.getAttribute("aria-pressed")==="true")!==h[c])b.click()}
+ const want=pActs(ME.acts),card=$("actc");
+ if(want.length&&card){card.querySelector("[data-edit]")?.click();
+  for(const k of Object.keys(ACT)){const b=card.querySelector(`[data-k="${k}"]`);if(b&&(b.getAttribute("aria-pressed")==="true")!==want.includes(k))b.click()}
+  card.querySelector("[data-done]")?.click()}
+ greet();summary()}
+// ---------- 이름으로 인사 ----------
+function greet(){const el=q(".hi");if(!el)return;el.querySelector(".nm")?.remove();const n=(ME.name||"").trim();if(!n)return;
+ const s=document.createElement("b");s.className="nm";s.textContent=en?`, ${n}`:`, ${hon(n)}`;
+ const first=el.firstChild;if(first)first.after(s)}
+const hiObs=new MutationObserver(()=>{const el=q(".hi");if(el&&!el.querySelector(".nm")&&ME.name)greet()});
+hiObs.observe($("v-today")||document.body,{childList:true,subtree:true});greet();
+// ---------- 오늘 화면: 고르는 버튼 대신 '내 정보' 요약 ----------
+let sum=null;
+function summary(){
+ const ages=q("#v-today .ages")?.parentElement,gl=$("grpL");if(!ages)return;
+ ages.style.display="none";if(gl)gl.style.display="none";
+ if(!sum){sum=document.createElement("div");sum.className="me-sum";ages.after(sum);
+  sum.addEventListener("click",e=>{if(e.target.closest("button")){location.hash="#settings";gc("me-edit")}})}
+ const a=pAge(ME.age),h=pHealth(ME.health),x=[];
+ if(ME.name)x.push(en?ME.name:hon(ME.name));if(a)x.push(en?`age ${ME.age.match(/\d+/)?.[0]||AGEN[a][1]}`:`${ME.age.match(/\d+/)?.[0]?ME.age.match(/\d+/)[0]+"세":AGEN[a][0]}`);
+ if(h.ill)x.push(T("호흡기·심장 질환","lung/heart condition"));if(h.p)x.push(T("임신 중","pregnant"));
+ const acts=pActs(ME.acts).map(k=>T(ACTN[k][0],ACTN[k][1]));
+ sum.innerHTML=x.length||acts.length?`<p>${T("나에게 맞춘 정보예요","Tailored to you")}<span>${[...x,...acts].join(" · ")}</span></p><button type="button">${T("바꾸기","Edit")}</button>`
+ :`<p>${T("나에 대해 알려 주세요","Tell us about you")}<span>${T("나이·건강·하는 일을 적으면 조언이 딱 맞게 바뀌어요","Add your age, health and activities for advice that fits you")}</span></p><button type="button">${T("적기","Add")}</button>`}
+summary();
+// ---------- 활동 카드: 고르기 대신 직접 적기도 ----------
+const ac=$("actc");
+function actType(){if(!ac||ac.querySelector(".me-type"))return;const pk=ac.querySelector(".pick");if(!pk)return;
+ const w=document.createElement("div");w.innerHTML=`<div class="me-type"><input placeholder="${T("직접 적기: 예) 아침 러닝, 강아지 산책","Or type it: e.g. morning runs, dog walks")}" aria-label="${T("하는 활동 직접 적기","Type your activities")}"><button type="button" data-metype>${T("적용","Apply")}</button></div><p class="me-tip"></p>`;
+ pk.before(w);const i=w.querySelector("input"),tip=w.querySelector(".me-tip");
+ i.addEventListener("input",()=>{tip.textContent=i.value.trim()?heard("acts",i.value)[0]:""});
+ const go=()=>{const v=i.value.trim();if(!v)return;if(!pActs(v).length){tip.textContent=heard("acts",v)[0];return}ME.acts=v;save();gc("me-acts-type");applyMe()};
+ w.querySelector("button").addEventListener("click",e=>{e.stopPropagation();go()});i.addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
+if(ac){new MutationObserver(actType).observe(ac,{childList:true});actType()}
+// ---------- 환영 화면 2단계: 직접 적기 ----------
+const ob2=$("ob2");
+if(ob2){
+ const obR=$("obR"),obG=$("obG");
+ [...ob2.children].forEach(e=>{if(!e.matches("h1,.sub,.go,.me-f,.lang"))e.style.display="none"});
+ const sub=ob2.querySelector(".sub");if(sub)sub.textContent=T("편하게 적어 주세요. 비워 둬도 괜찮고, 나중에 설정에서 바꿀 수 있어요.","Type freely. You can leave any blank and change it later in Settings.");
+ const f=form("ob");(sub||ob2.querySelector("h1")).after(f);
+ new MutationObserver(()=>[...ob2.children].forEach(e=>{if(!e.matches("h1,.sub,.go,.me-f,.lang")&&e.style.display!=="none")e.style.display="none"})).observe(ob2,{childList:true});
+ $("obGo")?.addEventListener("click",()=>{read(f);gc("me-save-ob");setTimeout(applyMe,30)});
+}
+// ---------- 설정: 고르는 카드 대신 직접 적는 카드 ----------
+const vs=$("v-set");
+function setCard(){if(!vs)return;
+ vs.querySelectorAll(".card").forEach(c=>{if(c.querySelector('[data-g="reg"],[data-age],[data-k]'))c.style.display="none"});
+ if(vs.querySelector(".me-card")||!vs.querySelector(".card"))return;
+ const c=document.createElement("div");c.className="card sc me-card";
+ c.innerHTML=`<h3>${T("나에 대해","About you")}</h3><p class="d">${T("자유롭게 적으면 숨지도가 알아듣고 맞춰 드려요.","Type freely and Sumjido will tailor everything to you.")}</p>`;
+ c.append(form("set"));vs.querySelector(".lead")?.after(c)}
+if(vs){new MutationObserver(setCard).observe(vs,{childList:true});setCard()}
+// ---------- 도우미 버튼 위치: 아래 메뉴 오른쪽 끝에 맞추고 살짝 띄우기 ----------
+const hb=$("hb"),nav=q("nav.tabs");
+if(hb){hb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.4-4.4A7.5 7.5 0 1 1 20 11.5z"/><circle cx="8.6" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="12.1" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15.6" cy="11.5" r=".9" fill="currentColor" stroke="none"/></svg>';
+ const place=()=>{if(!nav)return;const r=nav.getBoundingClientRect();if(!r.width)return;
+  hb.style.right=Math.max(8,innerWidth-r.right)+"px";hb.style.bottom=Math.round(innerHeight-r.top+12)+"px"};
+ place();addEventListener("resize",place);setTimeout(place,500)}
+});
+  </script>
 </body>
 </html>

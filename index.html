@@ -1766,8 +1766,8 @@ const KB=[
 "• 변수 측정 시기가 달라요(PM2.5 2015–22, 고령 2020, 폐암 2022, 흡연 2025).\n• 폐암은 수십 년에 걸쳐 생겨요.\n• 지역 평균 자료(생태학 연구)라 개인에게 그대로 적용할 수 없어요.\n• 표본이 17개로 작아요.",
 "• Variables come from different years (PM2.5 2015–22, age 2020, lung cancer 2022, smoking 2025).\n• Lung cancer develops over decades.\n• It uses regional averages (an ecological study), so it can't be applied directly to individuals.\n• Only 17 regions."],
 ["smoke",["흡연","담배","금연","smok","quit","cigarette"],"금연 도움은 어디서 받아요?","Where can I get help quitting smoking?",
-"금연상담전화 1544-9030은 무료예요(평일 9–22시, 주말·공휴일 9–18시). ‘실천’ 탭의 금연길라잡이 링크에서도 도움을 받을 수 있어요.",
-"The Korean quitline 1544-9030 is free (weekdays 9am–10pm, weekends and holidays 9am–6pm). The No Smoke Guide link in the Act tab helps too."],
+"금연상담전화 1544-9030은 무료예요(평일 9–22시, 주말·공휴일 9–18시). ‘연구 결과’ 탭 맨 아래 금연길라잡이 링크에서도 도움을 받을 수 있어요.",
+"The Korean quitline 1544-9030 is free (weekdays 9am–10pm, weekends and holidays 9am–6pm). The No Smoke Guide link at the bottom of the Research tab helps too."],
 ["rank",["순위","우리 지역","8년","기록","rank","region","history","worst","best"],"우리 지역은 몇 위예요?","How does my region rank?",
 "‘우리 지역’ 탭에서 2015–2022년 평균 초미세먼지 기준 17개 시·도 순위와 8년 추세, 폐암 발생률·흡연율을 볼 수 있어요. 순위 목록을 누르면 지역이 바뀌어요.",
 "Open the My region tab to see where your region ranks out of 17 by average PM2.5 (2015–2022), its 8-year trend, lung cancer incidence and smoking rate. Tap the list to switch regions."],
@@ -2276,8 +2276,8 @@ A("상효의 연구는요?","About Elaine's research",
 
 const APP=D("📱 앱 사용법","📱 Using the app",["무엇이 궁금하세요?","What would you like to know?"],[
 A("화면 구성","What's on each tab",
-"• 오늘: 지금 등급, ‘오늘 해도 될까요?’, 24시간 예보, 생활지수, 행동 요령\n• 우리 지역: 8년 기록과 17개 시·도 순위\n• 연구 결과: 상효의 연구 요약\n• 실천: 마스크 고르기, 금연 도움, 앱 설치\n• 설정: 이름·나이·건강·활동, 언어, 큰 글씨",
-"• Today: current grade, ‘Can I do it today?’, 24-hour forecast, daily index, what to do\n• My region: 8-year record and ranking of 17 regions\n• Research: summary of Elaine's study\n• Act: choosing masks, quit-smoking help, install\n• Settings: name, age, health, activities, language, larger text","사용법 화면 탭 how to use tabs"),
+"• 오늘: 지금 등급, ‘오늘 해도 될까요?’, 24시간 예보, 생활지수, 행동 요령\n• 우리 지역: 8년 기록과 17개 시·도 순위\n• 연구 결과: 상효의 연구 요약, 금연 도움\n• 실천: 오늘의 챌린지, 마스크 고르기, 앱 설치\n• 설정: 이름·나이·건강·활동, 언어, 큰 글씨",
+"• Today: current grade, ‘Can I do it today?’, 24-hour forecast, daily index, what to do\n• My region: 8-year record and ranking of 17 regions\n• Research: summary of Elaine's study, quit-smoking help\n• Act: daily challenge, choosing masks, install\n• Settings: name, age, health, activities, language, larger text","사용법 화면 탭 how to use tabs"),
 A("‘오늘 해도 될까요?’ 쓰는 법","Using ‘Can I do it today?’",
 "‘오늘’ 탭의 상자에 하고 싶은 걸 적거나 아래 버튼을 여러 개 눌러요. 예: ‘러닝, 친구랑 피크닉’. 활동마다 지금 공기로 해도 되는지와, 언제쯤 괜찮아질지 알려 줘요.",
 "In the box on the Today tab, type what you want to do or tap several buttons, e.g. ‘running, picnic with friends’. For each activity it tells you whether it's OK with the current air and when it should get better.","오늘 해도 될까요 활동 do it today activity"),
@@ -2513,6 +2513,9 @@ $("chk")?.addEventListener("change",()=>setTimeout(()=>{const n=total();draw();i
 const _d=draw;draw();drawMis();drawQz();
 new MutationObserver(()=>{drawMis()}).observe($("gOut")||document.body,{childList:true,characterData:true,subtree:true});
 });
+</script>
+<script>
+addEventListener("DOMContentLoaded",()=>{const q=document.querySelector("#v-act .quit"),s=document.getElementById("v-study");if(q&&s){q.style.marginTop="16px";s.append(q)}});
 </script>
 </body>
 </html>

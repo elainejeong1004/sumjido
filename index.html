@@ -20,7 +20,7 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body><style>#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:14px;background:var(--bg);transition:opacity .35s ease,visibility .35s}#splash.out{opacity:0;visibility:hidden}#splash svg{width:96px;height:96px;border-radius:28px;box-shadow:0 16px 40px #3182f640;animation:splashPop .5s ease-out}#splash b{font-size:30px;font-weight:800;letter-spacing:-.03em}#splash b i{font-style:normal;color:#3182f6}@keyframes splashPop{from{transform:scale(.7);opacity:0}}</style><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a95ff"/><stop offset="1" stop-color="#1b64da"/></linearGradient></defs><rect width="512" height="512" fill="url(#spg)"/><circle cx="196" cy="226" r="26" fill="#fff"/><circle cx="316" cy="226" r="26" fill="#fff"/><path d="M176 306q80 76 160 0" stroke="#fff" stroke-width="30" fill="none" stroke-linecap="round"/></svg><b>숨<i>지도</i></b></div><script>setTimeout(()=>{const s=document.getElementById("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),400)}},900)</script>
 <style>
 .lang{border:0;min-height:32px;padding:0 12px;border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;margin-left:8px}
 .bar-top .in>div:last-child{display:flex;align-items:center}
@@ -1541,8 +1541,8 @@ render();
 const st=$("v-study");
 if(st){
  const hl=st.querySelector(".headline");
- if(hl){hl.querySelector("h2").innerHTML=T("초미세먼지는 오래 마실수록<br>폐암 위험을 높여요.","Breathing PM2.5 over many years raises lung cancer risk.");
-  hl.querySelector("p").textContent=T("국제암연구소(IARC) 1군 발암물질(2013) · 국내 개인 단위 연구에서 노출이 높을수록 폐암 위험 1.41~1.68배","IARC Group 1 carcinogen (2013) · In an individual-level Korean study, higher exposure meant 1.41–1.68× lung cancer risk");}
+ if(hl){hl.querySelector("h2").innerHTML=T("지역 간 PM2.5 차이로는 폐암 차이가 설명되지 않았어요.<br>가장 뚜렷한 신호는 흡연이었어요.","Regional PM2.5 differences didn't explain lung cancer differences. Smoking was the clearest signal.");
+  hl.querySelector("p").textContent=T("17개 시·도 · PM2.5와 폐암 p = 0.444 · 흡연율과 폐암 β 0.827, p = 0.013","17 regions · PM2.5 and lung cancer p = 0.444 · smoking and lung cancer β 0.827, p = 0.013");}
  const key=document.createElement("div");key.className="key";
  key.innerHTML=`<span class="tag">${T("이 연구에서 알게 된 것","What this study found")}</span>
 <ol>

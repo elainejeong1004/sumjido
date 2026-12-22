@@ -1423,5 +1423,138 @@ if(how&&!/iphone|ipad|ipod/i.test(navigator.userAgent))how.textContent=T("아래
 else if(how)how.textContent=T("아래 버튼을 누르면 설치 방법을 단계별로 보여 드려요.","Tap the button below for step-by-step help.");
 });
 </script>
+<style>
+/* 오늘 내 활동: 바로 결론 */
+#actc h3{font-size:18px}
+#actc .sub{font-size:13.5px;color:var(--soft);margin-top:2px}
+#actc .rows{display:grid;gap:8px;margin-top:14px}
+#actc .r{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--fill)}
+#actc .r .e{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:21px}
+#actc .r b{display:block;font-size:15.5px;line-height:1.3}
+#actc .r span{display:block;font-size:13px;color:var(--soft);line-height:1.4;margin-top:2px}
+#actc .r em{font-style:normal;font-size:13px;font-weight:800;padding:6px 10px;border-radius:99px;white-space:nowrap}
+#actc .ok em{background:#e3f7ee;color:#03865a}
+#actc .care em{background:#fff3d6;color:#a86b00}
+#actc .no em{background:#ffe5e7;color:#d22c3a}
+#actc .when{display:block;margin-top:12px;padding:0 4px;font-size:12.5px;color:#3182f6;font-weight:700}
+#actc .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#actc .pick button{border:0;min-height:38px;padding:0 12px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:600;color:var(--soft);cursor:pointer}
+#actc .pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+#actc .edit{border:0;background:none;color:#3182f6;font-weight:700;font-size:13.5px;cursor:pointer;padding:6px 0;margin-top:6px}
+#actc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+/* 연구 결과: 결론 먼저 */
+#v-study .key{background:var(--card);border-radius:24px;padding:22px;margin-top:12px}
+#v-study .key .tag{display:inline-block;font-size:12.5px;font-weight:800;color:#3182f6;background:#e8f1fe;border-radius:99px;padding:4px 10px}
+#v-study .key ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+#v-study .key li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+#v-study .key li i{width:28px;height:28px;border-radius:9px;background:#3182f6;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+#v-study .key li b{display:block;font-size:15.5px;line-height:1.35}
+#v-study .key li span{display:block;font-size:13.5px;color:var(--soft);line-height:1.5;margin-top:2px}
+#v-study .key .so{margin-top:14px;padding:14px;border-radius:16px;background:var(--fill);font-size:14.5px;font-weight:600;line-height:1.5}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const h=document.documentElement,en=h.lang==="en",T=(k,e)=>en?e:k,$=i=>document.getElementById(i);
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ---------- 1. 오늘 내 활동, 해도 될까요? ---------- */
+const A=[
+["run","🏃","러닝·조깅","Running"],
+["pe","🏫","야외 체육수업","Outdoor PE class"],
+["bike","🚲","자전거","Cycling"],
+["hike","⛰️","등산","Hiking"],
+["dog","🐕","반려견 산책","Dog walk"],
+["kids","🛝","아이 바깥놀이","Kids' outdoor play"],
+["work","👷","야외 근무","Outdoor work"]];
+const hero=$("hero");if(!hero)return;
+const card=document.createElement("div");card.className="card";card.id="actc";
+hero.after(card);
+let sel=[];try{sel=JSON.parse(get("sumjido_act")||"[]").filter(k=>A.some(a=>a[0]===k))}catch(e){}
+let editing=!sel.length;
+const lvl=v=>v<=15?0:v<=35?1:v<=75?2:3;
+// [판정, 한국어 이유, 영어 이유]
+function judge(k,L,s,ill){
+const OK="ok",C="care",N="no";
+if(L===0)return[OK,T("공기가 깨끗해요. 마음껏 즐기세요!","Clean air. Enjoy!")];
+if(k==="run"||k==="bike"||k==="hike"){
+ if(L===1)return s?[C,T("강도를 낮추고 짧게, 숨이 차면 쉬어요.","Go easy and keep it short; rest if breathless.")]:[OK,T("평소대로 해도 괜찮아요.","Fine as usual.")];
+ return[N,T("숨을 깊이 많이 마시는 운동이라 오늘은 실내 운동이 좋아요.","Heavy breathing pulls in more dust. Exercise indoors today.")];}
+if(k==="pe"){
+ if(L===1)return s?[C,T("민감한 학생은 활동량을 줄여 주세요.","Ease off for sensitive students.")]:[OK,T("야외 수업 괜찮아요. 민감한 학생만 살펴 주세요.","Outdoor class is fine; watch sensitive students.")];
+ if(L===2)return[N,T("학교 미세먼지 지침은 ‘나쁨’이면 실외수업을 자제하고 실내 수업으로 바꾸도록 권해요.","School guidelines advise cutting outdoor classes and moving indoors on ‘Bad’ days.")];
+ return[N,T("실외수업 대신 실내 수업을 해요.","Hold class indoors instead.")];}
+if(k==="kids"){
+ if(L===1)return[C,T("놀 수 있어요. 중간중간 쉬게 해 주세요.","OK to play, with breaks.")];
+ return[N,T("오늘은 실내 놀이가 좋아요.","Indoor play is better today.")];}
+if(k==="dog"){
+ if(L===1)return s?[C,T("짧게 다녀와요.","Keep it short.")]:[OK,T("산책해도 괜찮아요.","Fine for a walk.")];
+ if(L===2)return[C,T("짧게 다녀오고, 돌아와서 발과 털을 닦아 주세요.","Keep it short; wipe paws and fur after.")];
+ return[N,T("볼일만 보고 바로 들어와요.","Just a quick bathroom break.")];}
+if(k==="work"){
+ if(L===1)return ill?[C,T("KF80 마스크를 쓰고 자주 쉬어요.","Wear a KF80 mask and take breaks.")]:[OK,T("평소대로 괜찮아요.","Fine as usual.")];
+ if(L===2)return[C,T("KF80 이상 마스크를 밀착해 쓰고, 쉬는 시간은 실내에서 보내요.","Wear a fitted KF80+ mask; take breaks indoors.")];
+ return[N,T("KF94 마스크 필수. 야외 작업 시간을 줄여 달라고 요청해 보세요.","KF94 mask needed. Ask to cut outdoor work time.")];}
+return[OK,""];}
+const BADGE={ok:["✅ 가능","✅ OK"],care:["⚠️ 조심","⚠️ Careful"],no:["⛔ 자제","⛔ Avoid"]};
+const hh=(x,tm)=>en?(x%12||12)+(x<12?" AM":" PM")+(tm?" tomorrow":" today"):(tm?"내일 ":"오늘 ")+(x<12?"오전 ":"오후 ")+(x%12||12)+"시";
+function nextGood(lim){
+ const bars=[...document.querySelectorAll("#fcH i")];
+ let prev=-1,tm=false;
+ for(let i=0;i<bars.length;i++){const m=(bars[i].getAttribute("title")||"").match(/^(\d+)\D+(\d+)$/);if(!m)continue;const hr=+m[1],v=+m[2];
+  if(prev>=0&&hr<prev)tm=true;prev=hr;if(i===0)continue;
+  if(hr>=6&&hr<=21&&v<=lim)return[hr,v,tm]}
+ return null;}
+function render(){
+ const v=parseFloat($("pm")?.value),nodata=document.body.classList.contains("nodata")||isNaN(v);
+ const g=document.querySelector('#grp [aria-pressed="true"]')?.dataset.g||"all",s=g!=="all",ill=g==="ill";
+ const L=nodata?null:lvl(v);
+ const any=sel.length>0;
+ let html=`<div class="top"><div><h3>${T("오늘 내 활동, 해도 될까요?","Can I do it today?")}</h3><p class="sub">${editing||!any?T("자주 하는 활동을 골라 두면 매일 바로 알려 드려요.","Pick your usual activities and get a quick answer every day."):T("지금 공기와 내 나이대·건강 상태를 함께 봤어요.","Based on the air now and your age group and health.")}</p></div></div>`;
+ if(any&&!editing){
+  if(nodata)html+=`<p class="sub" style="margin-top:12px">${T("실시간 공기 정보를 기다리는 중…","Waiting for live air data…")}</p>`;
+  else{let bad=false;html+=`<div class="rows">`;
+   for(const k of sel){const a=A.find(x=>x[0]===k),[c,why]=judge(k,L,s,ill);
+    if(c!=="ok")bad=true;
+    html+=`<div class="r ${c}"><div class="e" aria-hidden="true">${a[1]}</div><div><b>${T(a[2],a[3])}</b><span>${why}</span></div><em>${BADGE[c][en?1:0]}</em></div>`}
+   html+=`</div>`;
+   if(bad){const n=nextGood(s?15:35);if(n)html+=`<small class="when">⏰ ${T(`${hh(n[0],n[2])}쯤 공기가 나아질 것 같아요 (약 ${n[1]}µg/m³)`,`Air should improve around ${hh(n[0],n[2])} (~${n[1]}µg/m³)`)}</small>`}}
+  html+=`<button type="button" class="edit" data-edit>${T("활동 바꾸기","Change activities")}</button>`;
+ }else{
+  html+=`<div class="pick">${A.map(a=>`<button type="button" data-k="${a[0]}" aria-pressed="${sel.includes(a[0])}">${a[1]} ${T(a[2],a[3])}</button>`).join("")}</div>`;
+  if(any)html+=`<button type="button" class="edit" data-done>${T("완료","Done")}</button>`;
+ }
+ card.innerHTML=html;
+}
+card.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.k){const k=b.dataset.k;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];set("sumjido_act",JSON.stringify(sel));if(sel.includes(k))gc("act-"+k);render()}
+ else if(b.hasAttribute("data-edit")){editing=true;render()}
+ else if(b.hasAttribute("data-done")){editing=false;render();gc("act-done")}});
+let q=0;const later=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(render)};
+$("pm")?.addEventListener("input",later);
+document.addEventListener("click",e=>{if(e.target.closest("#grp,.ages,.conds,#regs"))setTimeout(later,50)});
+const fh=$("fcH");if(fh)new MutationObserver(later).observe(fh,{childList:true});
+new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:["class"]});
+render();
+
+/* ---------- 2. 연구 결과: 결론 먼저 ---------- */
+const st=$("v-study");
+if(st){
+ const hl=st.querySelector(".headline");
+ if(hl){hl.querySelector("h2").innerHTML=T("초미세먼지는 오래 마실수록<br>폐암 위험을 높여요.","Breathing PM2.5 over many years raises lung cancer risk.");
+  hl.querySelector("p").textContent=T("국제암연구소(IARC) 1군 발암물질(2013) · 국내 개인 단위 연구에서 노출이 높을수록 폐암 위험 1.41~1.68배","IARC Group 1 carcinogen (2013) · In an individual-level Korean study, higher exposure meant 1.41–1.68× lung cancer risk");}
+ const key=document.createElement("div");key.className="key";
+ key.innerHTML=`<span class="tag">${T("이 연구에서 알게 된 것","What this study found")}</span>
+<ol>
+<li><i>1</i><div><b>${T("안전한 지역은 없어요","No region is safe")}</b><span>${T("17개 시·도 모두 2015–2022 평균(18.4~25.3µg/m³)이 WHO 연평균 권고치(5µg/m³)의 약 4~5배였어요.","All 17 regions averaged 18.4–25.3µg/m³ in 2015–2022, about 4–5× the WHO annual guideline (5µg/m³).")}</span></div></li>
+<li><i>2</i><div><b>${T("지역 평균만으로는 차이를 잡아내기 어려웠어요","Regional averages were too similar to show the link")}</b><span>${T("시·도 간 차이가 약 7µg/m³뿐이라 17곳 비교로는 PM2.5와 폐암의 관계가 통계적으로 확인되지 않았어요. ‘영향이 없다’는 뜻이 아니에요. 전북 한 곳을 빼면 유의했어요(p = 0.043).","Regions differed by only ~7µg/m³, so comparing 17 regions couldn't confirm the PM2.5–lung cancer link statistically. That doesn't mean there's no effect: leaving out Jeonbuk made it significant (p = 0.043).")}</span></div></li>
+<li><i>3</i><div><b>${T("흡연은 뚜렷한 신호였어요","Smoking showed a clear signal")}</b><span>${T("흡연율이 높은 지역일수록 폐암 발생률도 높았어요(β 0.827, p 0.013).","Regions with more smokers had more lung cancer (β 0.827, p 0.013).")}</span></div></li>
+</ol>
+<p class="so">${T("그래서 숨지도는 매일의 노출을 줄이는 행동과 금연, 두 가지를 함께 안내해요.","So Sumjido helps with both: cutting daily exposure, and quitting smoking.")}</p>`;
+ (hl||st.firstElementChild).after(key);
+ const why=[...st.querySelectorAll("details")].find(d=>/왜 유의|Why wasn/.test(d.querySelector("summary")?.textContent||""));if(why)why.open=false;
+}
+});
+                                                                                                          </script>
 </body>
 </html>

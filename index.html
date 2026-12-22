@@ -1986,7 +1986,9 @@ if(hb){hb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 #askc input:focus{outline:none;border-color:#3182f6}
 #askc form button{flex:none;min-width:64px;border:0;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 #askc .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#askc .ex button{border:0;min-height:34px;padding:0 12px;border-radius:99px;background:var(--fill);font-size:13.5px;font-weight:600;color:var(--soft);cursor:pointer}
+#askc .ex button{border:0;min-height:36px;padding:0 13px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:600;color:var(--soft);cursor:pointer}
+#askc .ex button[aria-pressed=true]{background:var(--ink);color:#fff}
+#askc .ans .it+.it{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 #askc .ans{margin-top:14px;padding:16px;border-radius:18px;background:var(--fill)}
 #askc .ans[hidden]{display:none}
 #askc .ans .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -2017,10 +2019,10 @@ if(src)live.append(src);if(ak){ak.textContent=T("에어코리아","AirKorea");li
 hero?.after(live);
 // ---------- 오늘 해도 될까요? (직접 적기) ----------
 const card=document.createElement("div");card.className="card";card.id="askc";
-const EX=en?["Soccer after school","Picnic at the park","Open the windows","Hang laundry outside"]:["방과 후 축구","한강 피크닉","창문 열기","빨래 밖에 널기"];
-card.innerHTML=`<h3>${T("오늘 해도 될까요?","Can I do it today?")}</h3><p class="sub">${T("하고 싶은 걸 적으면 지금 공기로 바로 알려 드려요.","Type anything you want to do and get an answer for the air right now.")}</p>
-<form><input id="askI" maxlength="60" autocomplete="off" placeholder="${T("예: 저녁에 한강에서 러닝","e.g. an evening run by the river")}" aria-label="${T("하고 싶은 활동","What you want to do")}"><button type="submit">${T("확인","Check")}</button></form>
-<div class="ex">${EX.map(x=>`<button type="button">${x}</button>`).join("")}</div>
+const EX=en?["Running","Soccer","Walk","Picnic","Open windows","Hang laundry"]:["러닝","축구","산책","피크닉","창문 열기","빨래 널기"];
+card.innerHTML=`<h3>${T("오늘 해도 될까요?","Can I do it today?")}</h3><p class="sub">${T("하고 싶은 걸 적거나, 아래에서 여러 개 골라 보세요.","Type what you want to do, or pick as many as you like below.")}</p>
+<form><input id="askI" maxlength="60" autocomplete="off" placeholder="${T("예: 러닝, 친구랑 피크닉","e.g. running, picnic with friends")}" aria-label="${T("하고 싶은 활동","What you want to do")}"><button type="submit">${T("확인","Check")}</button></form>
+<div class="ex">${EX.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join("")}</div>
 <div class="ans" hidden aria-live="polite"></div><div class="mine" hidden></div>`;
 live.after(card);
 const sum=q(".me-sum");if(sum)card.append(sum);
@@ -2051,21 +2053,31 @@ function judge(c,L,s){
 const hh=(x,tm)=>en?(x%12||12)+(x<12?" AM":" PM")+(tm?" tomorrow":" today"):(tm?"내일 ":"오늘 ")+(x<12?"오전 ":"오후 ")+(x%12||12)+"시";
 function nextGood(lim){const bars=[...document.querySelectorAll("#fcH i")];let prev=-1,tm=false;
  for(let i=0;i<bars.length;i++){const m=(bars[i].getAttribute("title")||"").match(/^(\d+)\D+(\d+)$/);if(!m)continue;const h=+m[1],v=+m[2];if(prev>=0&&h<prev)tm=true;prev=h;if(i===0)continue;if(h>=6&&h<=21&&v<=lim)return[h,v,tm]}return null}
-const ans=card.querySelector(".ans"),inpt=card.querySelector("#askI");
-let lastQ="";
+const ans=card.querySelector(".ans"),inpt=card.querySelector("#askI"),exs=card.querySelector(".ex");
+let typed="";
+const SPLIT=/\s*(?:,|，|、|·|\/|\+|&|그리고|이랑|하고|랑|및|\band\b|\bor\b)\s*/i;
+function items(){
+ let parts=typed.split(SPLIT).map(x=>x.trim()).filter(Boolean);
+ if(parts.length>1){const k=parts.filter(x=>cat(x)!=="?");parts=k.length?k:[typed.trim()]}
+ const picked=[...exs.querySelectorAll('[aria-pressed="true"]')].map(b=>b.textContent);
+ const out=[];for(const x of[...picked,...parts])if(x&&!out.some(y=>y.toLowerCase()===x.toLowerCase()))out.push(x);
+ return out.slice(0,8)}
 function show(){
- if(!lastQ){ans.hidden=true;return}
- const L=lvl();ans.hidden=false;ans.className="ans";ans.innerHTML="";
- const top=document.createElement("div");top.className="top";const b=document.createElement("b");b.textContent=lastQ;top.append(b);ans.append(top);
+ const list=items();
+ if(!list.length){ans.hidden=true;return}
+ const L=lvl();ans.hidden=false;ans.innerHTML="";
  if(L===null){const p=document.createElement("p");p.textContent=T("실시간 공기 정보를 불러오는 중이에요…","Loading live air data…");ans.append(p);return}
- const c=cat(lastQ),s=sens(),[v,why]=judge(c==="?"?"mod":c,L,s);
- ans.classList.add(v);const e=document.createElement("em");e.className="bd";e.textContent=BD[v][0];top.append(e);
- const p=document.createElement("p");p.textContent=why+(c==="?"?T(" (야외 활동으로 보고 알려 드렸어요)"," (I treated this as an outdoor activity.)"):"");ans.append(p);
- if(v!=="ok"&&c!=="indoor"){const n=nextGood(s?15:35);if(n){const sm=document.createElement("small");sm.textContent="⏰ "+T(`${hh(n[0],n[2])}쯤엔 괜찮아질 것 같아요 (약 ${n[1]}µg/m³)`,`Should be OK around ${hh(n[0],n[2])} (~${n[1]}µg/m³)`);ans.append(sm)}}
+ const s=sens();
+ for(const q of list){
+  const c=cat(q),[v,why]=judge(c==="?"?"mod":c,L,s);
+  const it=document.createElement("div");it.className="it "+v;
+  const top=document.createElement("div");top.className="top";const b=document.createElement("b");b.textContent=q;const e=document.createElement("em");e.className="bd";e.textContent=BD[v][0];top.append(b,e);it.append(top);
+  const p=document.createElement("p");p.textContent=why+(c==="?"?T(" (야외 활동으로 보고 알려 드렸어요)"," (I treated this as an outdoor activity.)"):"");it.append(p);
+  if(v!=="ok"&&c!=="indoor"){const n=nextGood(s?15:35);if(n){const sm=document.createElement("small");sm.textContent="⏰ "+T(`${hh(n[0],n[2])}쯤엔 괜찮아질 것 같아요`,`Should be OK around ${hh(n[0],n[2])}`);it.append(sm)}}
+  ans.append(it)}
 }
-const ask=t=>{t=t.trim();if(!t)return;lastQ=t;show();gc("ask-"+cat(t))};
-card.querySelector("form").addEventListener("submit",e=>{e.preventDefault();ask(inpt.value);inpt.blur()});
-card.querySelector(".ex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;inpt.value=b.textContent;ask(b.textContent)});
+card.querySelector("form").addEventListener("submit",e=>{e.preventDefault();typed=inpt.value;show();inpt.blur();items().forEach(x=>gc("ask-"+cat(x)))});
+exs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);if(on)gc("ask-"+cat(b.textContent));show()});
 // 내 활동(프로필) 자동 답
 const ACTS={run:["🏃","러닝","Running","high"],pe:["🏫","야외 체육수업","Outdoor PE","high"],bike:["🚲","자전거","Cycling","high"],hike:["⛰️","등산","Hiking","high"],dog:["🐕","반려견 산책","Dog walk","mod"],kids:["🛝","아이 바깥놀이","Kids' play","mod"],work:["👷","야외 근무","Outdoor work","mod"]};
 const mine=card.querySelector(".mine");
@@ -2078,6 +2090,64 @@ document.addEventListener("click",e=>{if(e.target.closest("#regs,.ages,.conds,.m
 const fh=$("fcH");if(fh)new MutationObserver(later).observe(fh,{childList:true});
 new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:["class"]});
 addEventListener("storage",later);later();
+});
+  </script>
+<style>
+/* 도우미: 진짜 AI 답변 */
+#hp .m.typing{color:var(--soft);letter-spacing:2px}
+#hp .note{font-size:11.5px;color:var(--soft);text-align:center;padding:0 12px 4px}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const hp=document.getElementById("hp");if(!hp)return;
+const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k,q=s=>document.querySelector(s);
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+const M=hp.querySelector("#hpM"),I=hp.querySelector("#hpI"),F=hp.querySelector("form");
+const sub=hp.querySelector(".hd span");if(sub)sub.textContent=T("무엇이든 물어보세요 · AI가 답해요","Ask me anything · AI answers");
+I.placeholder=T("무엇이든 물어보세요","Ask me anything");
+const note=document.createElement("p");note.className="note";note.textContent=T("AI 답변은 틀릴 수 있어요. 질문은 외부 AI 서비스(Pollinations)로 보내지니 개인정보는 적지 마세요.","AI answers can be wrong. Questions go to an outside AI service (Pollinations), so don't share personal info.");F.after(note);
+const say=(cls,txt)=>{const d=document.createElement("div");d.className="m "+cls;d.textContent=txt;M.append(d);M.scrollTop=M.scrollHeight;return d};
+const hist=[];let busy=false,pass=false;
+function ctx(){
+ const r=q('#regs [aria-pressed="true"]')?.dataset.s||"서울",v=q("#pm")?.value||"?",g=q("#gOut")?.textContent||"",a=q('#v-today .ages [aria-pressed="true"]')?.dataset.age||"unknown";
+ const now=new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
+ return`Right now (Korea time ${now}): region ${r}, current PM2.5 about ${v} µg/m³ (grade: ${g}). The user's age group: ${a}. Language: ${en?"English":"Korean"}.`}
+const SYS=()=>`You are "숨지도 도우미" (Sumjido helper), the assistant inside Sumjido (숨지도), a free Korean web app that turns live PM2.5 (초미세먼지) data into simple daily actions. It was made by high-school student Sanghyo Elaine Jeong (정상효, Yongsan International School of Seoul) from her KSEF research project.
+Answer ANY question the user asks, helpfully and accurately, including general questions. Keep answers short: 2-5 sentences, plain text only, no markdown, no lists with symbols except "•", no tables. Reply in the language the user writes in (Korean: friendly 해요체). For health questions give general, evidence-based guidance, say you are not a doctor when relevant, and tell them to call 119 for emergencies (severe breathlessness, chest pain). If you don't know something, say so. Never make up numbers about the research.
+App facts: Tabs are 오늘 (today's grade, 'Can I do it today?' box where users type activities, 24-hour forecast, daily index for going out/mask/windows/exercise/laundry, 'What to do' steps), 우리 지역 (8-year PM2.5 record and ranking of 17 regions), 연구 결과 (research), 실천 (mask guide, quit-smoking help, install), 설정 (type your name, age, place, health, activities; language; larger text; reset). Live data comes from the Open-Meteo air quality API (CAMS model, ~45 km grid), so it can differ from local stations (AirKorea). Settings are stored only on the user's device. Install with the blue download button at the top.
+Grades (Korea Ministry of Environment, PM2.5 µg/m³): 좋음 0-15, 보통 16-35, 나쁨 36-75, 매우나쁨 76+. WHO 24-hour guideline 15, annual 5. Masks: KF80 on 나쁨, KF94 on 매우나쁨; look for 의약외품 label; cloth masks don't block PM2.5; not for children under 2.
+Research (ecological study, 17 regions, 4 national datasets: PM2.5 2015-2022, lung cancer incidence 2022, adult smoking 2025, age 65+ 2020; 6 linear regression models): 1) every region averaged 18.4 (Jeju) to 25.3 µg/m³ (Jeonbuk), about 4-5x the WHO annual guideline; 2) regional PM2.5 was not a statistically significant predictor of lung cancer (β 0.287, p 0.444) because regions differ by only ~7 µg/m³ and n=17 gives low power; removing Jeonbuk made it significant (p = 0.043) — this means "not detected with this data", not "no effect"; 3) smoking was the clearest signal (β 0.827, p 0.013, R² 0.346). IARC classified PM2.5/outdoor air pollution as a Group 1 carcinogen in 2013; an individual-level Korean study found 1.41-1.68x lung cancer risk with higher exposure. Limitations: variables from different years, ecological data can't be applied to individuals, lung cancer develops over decades. Quit-smoking line 1544-9030 (free).
+${ctx()}`;
+const clean=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^#+\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• ").trim().slice(0,1500);
+async function callAI(){
+ const msgs=[{role:"system",content:SYS()},...hist.slice(-8)];
+ for(let tryN=0;tryN<2;tryN++){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+  try{
+   const r=await fetch("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,referrer:"sumjido"}),signal:ac.signal});
+   clearTimeout(to);
+   if(r.status===429&&tryN===0){await new Promise(z=>setTimeout(z,6000));continue}
+   if(!r.ok)throw new Error("http "+r.status);
+   let t=await r.text();
+   if(/^\s*\{/.test(t)){try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content||j.content||t}catch(e){}}
+   t=clean(t);if(!t)throw new Error("empty");return t
+  }catch(e){clearTimeout(to);if(tryN===1)throw e}
+ }
+ throw new Error("fail")}
+hp.addEventListener("submit",async e=>{
+ if(pass){pass=false;return}
+ e.preventDefault();e.stopImmediatePropagation();
+ const text=I.value.trim();if(!text||busy)return;
+ I.value="";busy=true;
+ const u=say("u",text),dots=say("b typing","• • •");
+ hist.push({role:"user",content:text});gc("help-ai");
+ try{const a=await callAI();dots.remove();say("b",a);hist.push({role:"assistant",content:a})}
+ catch(err){
+  // AI가 안 되면 기존 도우미(앱에 들어 있는 답)로
+  dots.remove();u.remove();hist.pop();gc("help-ai-fail");
+  pass=true;I.value=text;F.requestSubmit()}
+ busy=false;
+},true);
 });
 </script>
 </body>

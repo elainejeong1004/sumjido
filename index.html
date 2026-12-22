@@ -1697,5 +1697,131 @@ document.getElementById("pm")?.addEventListener("input",()=>setTimeout(render,0)
 render();
 });
 </script>
+<style>
+/* 숨지도 도우미 */
+#hb{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:54px;height:54px;border-radius:50%;border:0;background:#3182f6;color:#fff;box-shadow:0 8px 24px #3182f659;cursor:pointer;display:grid;place-items:center}
+#hb svg{width:26px;height:26px}
+#hp{position:fixed;inset:0;z-index:30;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+#hp[hidden]{display:none}
+#hp .pn{width:100%;max-width:560px;height:min(80vh,640px);background:var(--bg);border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:up .25s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+#hp .hd{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+#hp .hd .av{width:36px;height:36px;border-radius:12px;background:linear-gradient(160deg,#4a95ff,#1b64da);display:grid;place-items:center;flex:none}
+#hp .hd b{display:block;font-size:16px}#hp .hd span{font-size:12.5px;color:var(--soft)}
+#hp .hd button{margin-left:auto;border:0;background:var(--fill);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--ink)}
+#hp .ms{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#hp .m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.55;white-space:pre-line}
+#hp .m.b{background:var(--card);border-top-left-radius:6px;align-self:flex-start}
+#hp .m.u{background:#3182f6;color:#fff;border-top-right-radius:6px;align-self:flex-end}
+#hp .m a{color:#3182f6;font-weight:700}
+#hp .ch{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+#hp .ch button{border:1px solid var(--line);background:var(--card);min-height:36px;padding:0 12px;border-radius:99px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+#hp form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+#hp input{flex:1;min-height:46px;border:0;border-radius:14px;background:var(--card);padding:0 14px;font-size:16px}
+#hp form button{border:0;min-width:56px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;cursor:pointer}
+body.hp-open{overflow:hidden}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k;
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+// [id, 키워드(소문자), 질문 ko, 질문 en, 답 ko, 답 en]
+const KB=[
+["use",["사용","쓰는","방법","use","start","시작","기능"],"숨지도는 어떻게 써요?","How do I use Sumjido?",
+"맨 아래 메뉴로 이동해요.\n• 오늘: 지금 공기 등급, 24시간 예보, 내 활동 가능 여부, 해야 할 일\n• 우리 지역: 17개 시·도 8년 기록과 순위\n• 연구 결과: 제 연구에서 알게 된 것\n• 실천: 마스크 고르기, 금연 상담, 앱 설치\n• 설정: 지역·나이대·활동·글자 크기",
+"Use the menu at the bottom.\n• Today: current grade, 24-hour forecast, whether your activities are OK, and what to do\n• My region: 8 years of data and rankings for 17 regions\n• Research: what my study found\n• Act: choosing a mask, quitting smoking, installing the app\n• Settings: region, age, activities, text size"],
+["grade",["등급","기준","좋음","보통","나쁨","매우","grade","level","good","bad","moderate","몇"],"등급 기준이 뭐예요?","What do the grades mean?",
+"환경부 초미세먼지(PM2.5) 예보 기준이에요.\n• 좋음 0–15µg/m³\n• 보통 16–35\n• 나쁨 36–75\n• 매우나쁨 76 이상\nWHO는 24시간 평균 15µg/m³ 이하를 권해요.",
+"They follow Korea's Ministry of Environment PM2.5 grades.\n• Good 0–15µg/m³\n• Moderate 16–35\n• Bad 36–75\n• Very bad 76+\nWHO recommends a 24-hour average of 15µg/m³ or less."],
+["data",["숫자","값","데이터","어디서","출처","정확","측정","실시간","source","data","accurate","number","live","where"],"공기 수치는 어디서 와요?","Where do the air numbers come from?",
+"Open-Meteo 대기질 API(유럽 CAMS 예보)에서 자동으로 가져와요. 약 45km 격자의 모델 추정치라 동네 측정소 값과 다를 수 있어요. 정확한 측정값은 ‘에어코리아’ 링크에서 확인하세요.",
+"They load automatically from the Open-Meteo air quality API (European CAMS forecasts). These are model estimates on a ~45km grid, so they can differ from your local station. For exact readings, use the AirKorea link."],
+["forecast",["예보","내일","24시간","언제","나아","forecast","tomorrow","when","later"],"언제 공기가 좋아져요?","When will the air get better?",
+"오늘 화면의 ‘앞으로 24시간’ 카드를 보세요. 막대 색이 시간대별 등급이고, 가장 깨끗한 시간을 알려 드려요. 활동 카드에도 ‘⏰ 공기가 나아질 시간’이 나와요.",
+"Check the 'Next 24 hours' card on Today. Bar colors show each hour's grade, and it tells you the cleanest time. The activity card also shows when the air should improve."],
+["mask",["마스크","kf","kf80","kf94","mask","면"],"어떤 마스크를 써야 해요?","Which mask should I wear?",
+"• 나쁨: KF80\n• 매우나쁨: KF94\n포장에 식약처 ‘의약외품’ 표시가 있는지 확인하고, 코와 턱까지 꼭 밀착하세요. 면 마스크는 초미세먼지를 막지 못해요. 만 2세 미만은 쓰지 않아요. 숨쉬기 힘들면 무리하지 마세요.",
+"• Bad: KF80\n• Very bad: KF94\nLook for the MFDS 'quasi-drug (의약외품)' label and seal it over your nose and chin. Cloth masks don't block PM2.5. Not for children under 2. Don't push it if breathing gets hard."],
+["window",["환기","창문","공기청정기","청정기","요리","후드","window","ventilat","purifier","indoor","cook"],"환기는 해도 돼요?","Should I open the windows?",
+"• 좋음·보통: 하루 3번, 10분씩 활짝\n• 나쁨: 5분 이내로 짧게, 공기청정기 켜기\n• 매우나쁨: 창문 닫고 공기청정기\n요리할 땐 공기 등급과 상관없이 레인지후드를 켜요. 요리 연기도 실내 초미세먼지를 크게 올려요.",
+"• Good/Moderate: open wide 3 times a day, 10 minutes each\n• Bad: under 5 minutes, run an air purifier\n• Very bad: keep windows shut, run a purifier\nAlways use the range hood when cooking: cooking smoke raises indoor PM2.5 a lot."],
+["act",["운동","러닝","달리기","산책","자전거","등산","체육","활동","야외","run","exercise","walk","bike","hike","pe","outdoor","activity","play","놀이"],"오늘 운동해도 돼요?","Can I exercise outside today?",
+"오늘 화면의 ‘오늘 내 활동, 해도 될까요?’ 카드에서 러닝·체육수업·자전거·등산·반려견 산책·아이 바깥놀이·야외 근무를 골라 두면, 지금 공기와 내 나이대·건강 상태를 함께 보고 ✅ 가능 / ⚠️ 조심 / ⛔ 자제로 바로 알려 드려요.",
+"On Today, pick your activities in 'Can I do it today?' (running, PE, cycling, hiking, dog walks, kids' play, outdoor work). It checks the air plus your age and health and answers ✅ OK / ⚠️ Careful / ⛔ Avoid."],
+["settings",["설정","지역","나이","나이대","바꾸","글자","크게","personal","setting","region","age","change","text","font","big"],"지역이나 나이대는 어떻게 바꿔요?","How do I change my region or age?",
+"맨 아래 ‘설정’ 탭에서 지역, 나이대, 임신·호흡기 질환, 자주 하는 활동, 언어, 글자 크기를 바꿀 수 있어요. 바꾸면 오늘 화면의 조언이 바로 맞춰져요.",
+"Open the Settings tab at the bottom to change region, age group, pregnancy or lung/heart condition, activities, language and text size. Today's advice updates right away."],
+["install",["설치","앱","홈","다운","install","app","home screen","download"],"앱으로 설치할 수 있어요?","Can I install it as an app?",
+"네! 오른쪽 위 파란 ⬇ 버튼을 누르세요. 안드로이드 Chrome은 한 번에 설치되고, 아이폰은 Safari 공유 버튼 → ‘홈 화면에 추가’예요. 설치하면 인터넷이 없어도 열려요.",
+"Yes! Tap the blue ⬇ button at the top right. On Android Chrome it installs in one tap; on iPhone use Safari's Share button → 'Add to Home Screen'. It opens even offline."],
+["study",["연구","결과","논문","폐암","research","study","finding","lung","cancer","paper","결론"],"연구에서 무엇을 알게 됐어요?","What did the research find?",
+"17개 시·도의 국가 공공데이터 4종(PM2.5 2015–22, 폐암 2022, 흡연율 2025, 고령 인구 2020)으로 회귀모형 6개를 분석했어요.\n1. 안전한 지역은 없어요. 모든 시·도가 WHO 연평균 권고치의 약 4~5배예요.\n2. 지역 평균 PM2.5 차이(약 7µg/m³)만으로는 폐암과의 관계가 통계적으로 확인되지 않았어요. 전북 한 곳을 빼면 유의했어요(p = 0.043).\n3. 흡연은 뚜렷한 신호였어요(β 0.827, p 0.013).",
+"I analyzed 17 regions with 4 national datasets (PM2.5 2015–22, lung cancer 2022, smoking 2025, age 65+ 2020) in 6 regression models.\n1. No region is safe: all are about 4–5× the WHO annual guideline.\n2. Regional PM2.5 differences (~7µg/m³) couldn't confirm a statistical link to lung cancer. Leaving out Jeonbuk made it significant (p = 0.043).\n3. Smoking showed a clear signal (β 0.827, p 0.013)."],
+["why",["유의","왜","의미","significant","why","p값","p-value","통계"],"왜 PM2.5는 유의하지 않았어요?","Why wasn't PM2.5 significant?",
+"시·도 평균 PM2.5가 18.4(제주)~25.3µg/m³(전북)로 차이가 약 7µg/m³뿐이고, 비교 대상이 17곳밖에 없어서 통계적 검정력이 낮았어요. 그래서 ‘관계가 없다’가 아니라 ‘이 자료로는 검출되지 않았다’는 뜻이에요.",
+"Regional averages only ranged from 18.4 (Jeju) to 25.3µg/m³ (Jeonbuk), about 7µg/m³, and there were only 17 regions, so statistical power was low. It means 'not detected with this data', not 'no link'."],
+["safe",["괜찮","안전","위험","해롭","safe","harm","danger","okay","ok?"],"그럼 미세먼지는 괜찮은 거예요?","So is fine dust okay?",
+"아니에요. 국제암연구소(IARC)는 2013년 대기오염과 초미세먼지를 1군 발암물질로 분류했고, 개인 단위 국내 연구에선 노출이 높을수록 폐암 위험이 1.41~1.68배였어요. 폐암은 수십 년에 걸쳐 생기니, 매일의 노출을 줄이는 게 중요해요.",
+"No. IARC classified outdoor air pollution and PM2.5 as Group 1 carcinogens in 2013, and an individual-level Korean study found 1.41–1.68× lung cancer risk with higher exposure. Lung cancer develops over decades, so cutting daily exposure matters."],
+["limit",["한계","limitation","단점","약점","weak"],"연구의 한계는 뭐예요?","What are the study's limitations?",
+"• 변수 측정 시기가 달라요(PM2.5 2015–22, 고령 2020, 폐암 2022, 흡연 2025).\n• 폐암은 수십 년에 걸쳐 생겨요.\n• 지역 평균 자료(생태학 연구)라 개인에게 그대로 적용할 수 없어요.\n• 표본이 17개로 작아요.",
+"• Variables come from different years (PM2.5 2015–22, age 2020, lung cancer 2022, smoking 2025).\n• Lung cancer develops over decades.\n• It uses regional averages (an ecological study), so it can't be applied directly to individuals.\n• Only 17 regions."],
+["smoke",["흡연","담배","금연","smok","quit","cigarette"],"금연 도움은 어디서 받아요?","Where can I get help quitting smoking?",
+"금연상담전화 1544-9030은 무료예요(평일 9–22시, 주말·공휴일 9–18시). ‘실천’ 탭의 금연길라잡이 링크에서도 도움을 받을 수 있어요.",
+"The Korean quitline 1544-9030 is free (weekdays 9am–10pm, weekends and holidays 9am–6pm). The No Smoke Guide link in the Act tab helps too."],
+["rank",["순위","우리 지역","8년","기록","rank","region","history","worst","best"],"우리 지역은 몇 위예요?","How does my region rank?",
+"‘우리 지역’ 탭에서 2015–2022년 평균 초미세먼지 기준 17개 시·도 순위와 8년 추세, 폐암 발생률·흡연율을 볼 수 있어요. 순위 목록을 누르면 지역이 바뀌어요.",
+"Open the My region tab to see where your region ranks out of 17 by average PM2.5 (2015–2022), its 8-year trend, lung cancer incidence and smoking rate. Tap the list to switch regions."],
+["season",["계절관리제","5등급","차량","season","grade-5","vehicle"],"계절관리제가 뭐예요?","What are the seasonal measures?",
+"미세먼지가 심한 12월~3월에 정부가 시행하는 특별 대책이에요. 이번 8차는 2026.12.1~2027.3.31이고, 수도권과 6대 특별·광역시에서 배출가스 5등급 차량 운행을 제한해요.",
+"Special measures the government runs from December to March, when fine dust is worst. The 8th round runs Dec 1, 2026 – Mar 31, 2027 and restricts grade-5 emission vehicles in the capital area and 6 major cities."],
+["privacy",["개인정보","저장","정보","로그인","계정","privacy","data stored","login","account","track"],"내 정보는 어디에 저장돼요?","Where is my information stored?",
+"설정은 모두 이 기기의 브라우저 안에만 저장돼요. 계정이나 로그인은 없고, 방문 수만 익명으로 세요(GoatCounter, 쿠키 없음). ‘설정 → 내 설정 모두 지우기’로 언제든 지울 수 있어요.",
+"All settings are stored only in this device's browser. There's no account or login, and only anonymous visit counts are kept (GoatCounter, no cookies). Clear everything anytime in Settings → Reset."],
+["maker",["누가","만든","제작","개발","who","made","maker","author","elaine","상효"],"누가 만들었어요?","Who made this?",
+"용산국제학교 정상효(Sanghyo Elaine Jeong)가 KSEF 연구 「2015–2022년 PM2.5 농도와 2022년 폐암 발생률의 지역적 연관성」을 바탕으로 만들었어요.",
+"Sanghyo Elaine Jeong of Yongsan International School of Seoul, based on her KSEF research on regional PM2.5 (2015–2022) and lung cancer incidence (2022)."],
+["sens",["임산부","임신","어린이","아이","어르신","노인","천식","질환","pregnan","child","kid","senior","elder","asthma","condition"],"아이·어르신·임산부는 뭘 조심해요?","What should kids, seniors or pregnant people watch for?",
+"민감군은 ‘보통’ 단계부터 오래 밖에 있을 때 쉬어 가고, ‘나쁨’부터는 실내 활동으로 바꾸는 게 좋아요. 설정에서 나이대와 건강 상태를 골라 두면 ‘이렇게 하세요’가 맞춰 바뀌어요. 지병이 있다면 담당 의사 안내가 우선이에요.",
+"Sensitive groups should take indoor breaks on Moderate days and switch to indoor activity from Bad. Set your age and health in Settings and 'What to do' adapts. If you have a condition, follow your doctor's advice first."]
+];
+const START=["use","act","mask","study","safe","install"];
+const btn=document.createElement("button");btn.id="hb";btn.type="button";btn.setAttribute("aria-label",T("숨지도 도우미에게 묻기","Ask the Sumjido helper"));
+btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/></svg>';
+const hp=document.createElement("div");hp.id="hp";hp.hidden=true;hp.setAttribute("role","dialog");hp.setAttribute("aria-modal","true");hp.setAttribute("aria-label",T("숨지도 도우미","Sumjido helper"));
+hp.innerHTML=`<div class="pn"><div class="hd"><div class="av"><svg width="22" height="22" viewBox="0 0 104 104" aria-hidden="true"><circle cx="38" cy="44" r="7" fill="#fff"/><circle cx="66" cy="44" r="7" fill="#fff"/><path d="M34 64q18 16 36 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div><div><b>${T("숨지도 도우미","Sumjido helper")}</b><span>${T("앱 사용법과 연구에 대해 답해 드려요","Answers about the app and the research")}</span></div><button type="button" class="x" aria-label="${T("닫기","Close")}">✕</button></div><div class="ms" id="hpM" aria-live="polite"></div><form><input id="hpI" autocomplete="off" placeholder="${T("궁금한 걸 물어보세요","Ask a question")}" aria-label="${T("질문","Question")}"><button type="submit">${T("보내기","Send")}</button></form></div>`;
+document.body.append(btn,hp);
+const M=hp.querySelector("#hpM"),I=hp.querySelector("#hpI");
+const say=(cls,txt)=>{const d=document.createElement("div");d.className="m "+cls;d.textContent=txt;M.append(d);M.scrollTop=M.scrollHeight};
+const chips=ids=>{M.querySelector(".ch:last-child")?.remove();const c=document.createElement("div");c.className="ch";
+ c.innerHTML=ids.map(id=>{const k=KB.find(x=>x[0]===id);return`<button type="button" data-q="${id}">${T(k[2],k[3])}</button>`}).join("");M.append(c);M.scrollTop=M.scrollHeight};
+const related=id=>{const o=KB.map(k=>k[0]).filter(x=>x!==id);const s=START.filter(x=>x!==id);return [...new Set([...s,...o])].slice(0,3)};
+function answer(id){const k=KB.find(x=>x[0]===id);say("b",T(k[4],k[5]));chips(related(id));gc("help-"+id)}
+function ask(q){
+ const s=q.toLowerCase();let best=null,sc=0;
+ for(const k of KB){let n=0;for(const w of k[1])if(s.includes(w))n+=w.length;if(n>sc){sc=n;best=k}}
+ if(best)answer(best[0]);
+ else{say("b",T("아직 그 질문은 잘 모르겠어요. 아래에서 골라 보시거나, 다르게 물어봐 주세요. 의학적인 판단은 꼭 의사와 상의하세요.","I don't know that one yet. Try one of these, or ask another way. For medical decisions, please talk to a doctor."));chips(START.slice(0,4));gc("help-miss")}
+}
+let started=false;
+const open=()=>{hp.hidden=false;document.body.classList.add("hp-open");if(!started){started=true;say("b",T("안녕하세요! 숨지도 도우미예요. 앱 사용법이나 상효의 연구에 대해 물어보세요.","Hi! I'm the Sumjido helper. Ask me how to use the app or about Elaine's research."));chips(START)}setTimeout(()=>I.focus({preventScroll:true}),50);gc("help-open")};
+const close=()=>{hp.hidden=true;document.body.classList.remove("hp-open");btn.focus()};
+window.sumjidoHelp=open;
+btn.addEventListener("click",open);
+hp.querySelector(".x").addEventListener("click",close);
+hp.addEventListener("click",e=>{if(e.target===hp)close();const q=e.target.closest("[data-q]");if(q){const k=KB.find(x=>x[0]===q.dataset.q);say("u",T(k[2],k[3]));answer(k[0])}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!hp.hidden)close()});
+hp.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const q=I.value.trim();if(!q)return;I.value="";say("u",q);ask(q)});
+// 처음 화면·투어가 떠 있을 땐 숨김
+const ob=document.getElementById("ob");
+const sync=()=>{btn.hidden=!!(ob&&!ob.hidden)};
+if(ob)new MutationObserver(sync).observe(ob,{attributes:true,attributeFilter:["hidden"]});sync();
+// 설정 탭에 도우미 줄 추가
+const addRow=()=>{const sec=document.getElementById("v-set");if(!sec||sec.querySelector("[data-help]"))return;
+ const h=[...sec.querySelectorAll(".card h3")].find(x=>/앱과 도움말|App & help/.test(x.textContent));if(!h)return;
+ const r=document.createElement("div");r.className="row";r.innerHTML=`<div><b>${T("도우미에게 묻기","Ask the helper")}</b><span>${T("사용법·연구에 대한 질문에 답해요.","Answers questions about the app and research.")}</span></div><button type="button" data-help>${T("열기","Open")}</button>`;
+ r.querySelector("button").addEventListener("click",e=>{e.stopPropagation();open()});h.parentElement.querySelector(".row")?.before(r)};
+const vs=document.getElementById("v-set");if(vs){new MutationObserver(addRow).observe(vs,{childList:true});addRow()}
+});
+  </script>
 </body>
 </html>

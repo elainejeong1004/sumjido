@@ -1969,5 +1969,116 @@ if(hb){hb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
  place();addEventListener("resize",place);setTimeout(place,500)}
 });
   </script>
+<style>
+/* 오늘 화면 정리 */
+.tipcard .atag:empty{display:none}
+.fc .best i{width:auto;min-width:44px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+.hi .nm{color:#3182f6}
+#actc,.card.inp{display:none!important}
+.live{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-size:13px;color:var(--soft)}
+.live .src{margin:0;flex:1}
+.live a{color:var(--soft);font-weight:600;text-decoration:none;white-space:nowrap}
+/* 오늘 해도 될까요? */
+#askc h3{font-size:18px}
+#askc .sub{font-size:13.5px;color:var(--soft);margin-top:2px}
+#askc form{display:flex;gap:8px;margin-top:14px}
+#askc input{flex:1;min-height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)}
+#askc input:focus{outline:none;border-color:#3182f6}
+#askc form button{flex:none;min-width:64px;border:0;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+#askc .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#askc .ex button{border:0;min-height:34px;padding:0 12px;border-radius:99px;background:var(--fill);font-size:13.5px;font-weight:600;color:var(--soft);cursor:pointer}
+#askc .ans{margin-top:14px;padding:16px;border-radius:18px;background:var(--fill)}
+#askc .ans[hidden]{display:none}
+#askc .ans .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#askc .ans b{font-size:16px;overflow-wrap:anywhere}
+#askc .ans p{font-size:14.5px;line-height:1.55;margin-top:6px}
+#askc .ans small{display:block;font-size:13px;font-weight:700;color:#3182f6;margin-top:8px}
+#askc .bd{flex:none;font-style:normal;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;white-space:nowrap}
+#askc .ok .bd{background:#e3f6ec;color:#03a05f}#askc .care .bd{background:#fff3d6;color:#c27c00}#askc .no .bd{background:#ffe5e7;color:#d22c3a}
+#askc .mine{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#askc .mine h4{margin:0 0 4px;font-size:13px;color:var(--soft);font-weight:700}
+#askc .row{display:flex;align-items:center;gap:10px;padding:8px 0}
+#askc .row span{flex:1;font-size:15px;font-weight:600}
+#askc .me-sum{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k,$=i=>document.getElementById(i),q=s=>document.querySelector(s);
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+// ---------- 인사: 쉼표는 검정, 이름만 파랑 ----------
+const fixHi=()=>{const n=q(".hi .nm");if(n&&n.textContent.startsWith(", ")){const name=n.textContent.slice(2);n.textContent=name;n.before(document.createTextNode(", "))}};
+new MutationObserver(fixHi).observe($("v-today")||document.body,{childList:true,subtree:true});fixHi();
+// ---------- 필요 없는 카드 숨기기 ----------
+[...document.querySelectorAll("#v-today .card")].forEach(c=>{if(/WHO/.test(c.querySelector("h3")?.textContent||""))c.style.display="none"});
+// ---------- 실시간 표시를 날씨 카드 바로 아래 한 줄로 ----------
+const hero=$("hero"),inp=q(".card.inp"),src=inp?.querySelector(".src"),ak=inp?.querySelector(".lab a");
+const live=document.createElement("div");live.className="live";
+if(src)live.append(src);if(ak){ak.textContent=T("에어코리아","AirKorea");live.append(ak)}
+hero?.after(live);
+// ---------- 오늘 해도 될까요? (직접 적기) ----------
+const card=document.createElement("div");card.className="card";card.id="askc";
+const EX=en?["Soccer after school","Picnic at the park","Open the windows","Hang laundry outside"]:["방과 후 축구","한강 피크닉","창문 열기","빨래 밖에 널기"];
+card.innerHTML=`<h3>${T("오늘 해도 될까요?","Can I do it today?")}</h3><p class="sub">${T("하고 싶은 걸 적으면 지금 공기로 바로 알려 드려요.","Type anything you want to do and get an answer for the air right now.")}</p>
+<form><input id="askI" maxlength="60" autocomplete="off" placeholder="${T("예: 저녁에 한강에서 러닝","e.g. an evening run by the river")}" aria-label="${T("하고 싶은 활동","What you want to do")}"><button type="submit">${T("확인","Check")}</button></form>
+<div class="ex">${EX.map(x=>`<button type="button">${x}</button>`).join("")}</div>
+<div class="ans" hidden aria-live="polite"></div><div class="mine" hidden></div>`;
+live.after(card);
+const sum=q(".me-sum");if(sum)card.append(sum);
+const W={
+ window:/환기|창문|window|ventilat|air out/,
+ laundry:/빨래|이불|세탁|laundry|hang.*cloth|dry.*cloth/,
+ indoor:/실내|카페|영화|도서관|헬스|체육관|쇼핑몰|백화점|마트|집에서|공부|독서|게임|수영장|볼링|노래방|박물관|미술관|학원|요가|필라테스|gym|cafe|café|coffee|movie|cinema|library|mall|indoor|at home|museum|study|yoga|pilates|bowling|karaoke|pool/,
+ high:/러닝|런닝|달리기|조깅|마라톤|뛰|축구|풋살|농구|야구|테니스|배드민턴|족구|자전거|라이딩|따릉이|등산|트레킹|체육|운동|줄넘기|인라인|보드|크로스핏|run|jog|marathon|soccer|football|futsal|basketball|baseball|tennis|badminton|bike|biking|cycl|hik|trek|workout|exercise|sport|\bpe\b|training/,
+ mod:/산책|롯데월드|에버랜드|동물원|zoo|걷|피크닉|소풍|캠핑|나들이|여행|관광|놀이공원|놀이터|강아지|반려견|골프|낚시|출근|퇴근|등교|하교|통학|데이트|시장|장보기|배달|공사|한강|공원|바다|해변|축제|walk|picnic|camp|trip|travel|tour|park|playground|dog|golf|fish|commute|school|date|market|beach|festival/
+};
+const cat=t=>{t=t.toLowerCase();for(const k of["window","laundry","indoor","high","mod"])if(W[k].test(t))return k;return"?"};
+const lvl=()=>{const v=parseFloat($("pm")?.value);if(isNaN(v)||document.body.classList.contains("nodata"))return null;return v<=15?0:v<=35?1:v<=75?2:3};
+const sens=()=>{const a=q('#v-today .ages [aria-pressed="true"]')?.dataset.age;return a==="kid"||a==="senior"||[...document.querySelectorAll('#v-today .conds [aria-pressed="true"]')].length>0};
+const BD={ok:[T("✅ 해도 돼요","✅ Go for it")],care:[T("⚠️ 조심해서","⚠️ With care")],no:[T("⛔ 오늘은 쉬어요","⛔ Skip today")]};
+function judge(c,L,s){
+ const k3=L===3?"KF94":"KF80";
+ if(c==="indoor")return["ok",L<=1?T("실내 활동이라 괜찮아요.","It's indoors, so you're fine."):T(`실내라 괜찮아요. 오가는 길에만 ${k3} 마스크를 써요.`,`Indoors is fine. Just wear a ${k3} mask on the way.`)];
+ if(c==="window")return L<=1?["ok",T("하루 3번, 10분씩 활짝 열어요.","Open wide 3 times a day, 10 minutes each.")]:L===2?["care",T("5분 이내로 짧게 열고, 공기청정기를 켜요.","Open for under 5 minutes and run an air purifier.")]:["no",T("창문은 닫고 공기청정기를 켜요.","Keep windows shut and run an air purifier.")];
+ if(c==="laundry")return L<=1?["ok",T("밖에 널어도 괜찮아요.","Fine to dry outside.")]:L===2?["care",T("오늘은 실내에서 말리는 게 좋아요.","Better to dry it indoors today.")]:["no",T("실내에서 말려요.","Dry it indoors.")];
+ if(c==="high"){
+  if(L===0)return["ok",T("공기가 깨끗해서 마음껏 해도 돼요.","The air is clean. Enjoy it!")];
+  if(L===1)return s?["care",T("숨을 깊이 쉬는 활동이라, 중간중간 쉬고 기침이 나면 멈춰요.","It makes you breathe hard, so take breaks and stop if you cough.")]:["ok",T("괜찮아요. 목이 따갑거나 기침이 나면 강도를 낮춰요.","You're fine. Ease off if your throat hurts or you cough.")];
+  return["no",L===2?T("숨을 깊이 많이 마시는 활동이라, 오늘은 실내에서 하거나 공기가 나아진 뒤에 해요.","You'd breathe in a lot of PM2.5. Do it indoors today or wait for cleaner air."):T("공기가 매우 나빠요. 오늘은 실내에서 하거나 쉬어요.","The air is very bad. Do it indoors or rest today.")]}
+ if(L===0)return["ok",T("공기가 깨끗해요. 즐겁게 다녀오세요.","The air is clean. Have fun!")];
+ if(L===1)return s?["care",T("괜찮지만, 오래 있을 땐 중간에 실내에서 쉬어요.","It's OK, but take indoor breaks if you're out long.")]:["ok",T("괜찮아요.","You're fine.")];
+ if(L===2)return s?["no",T("오늘은 미루는 게 좋아요. 꼭 해야 하면 KF80을 쓰고 짧게 해요.","Better to put it off. If you must, wear a KF80 and keep it short.")]:["care",T("KF80 마스크를 쓰고, 1시간 안쪽으로 짧게 해요.","Wear a KF80 mask and keep it under an hour.")];
+ return["no",T("꼭 필요한 게 아니면 미뤄요. 나가야 하면 KF94를 쓰고 짧게 해요.","Put it off unless you must. If you go, wear a KF94 and keep it short.")]}
+const hh=(x,tm)=>en?(x%12||12)+(x<12?" AM":" PM")+(tm?" tomorrow":" today"):(tm?"내일 ":"오늘 ")+(x<12?"오전 ":"오후 ")+(x%12||12)+"시";
+function nextGood(lim){const bars=[...document.querySelectorAll("#fcH i")];let prev=-1,tm=false;
+ for(let i=0;i<bars.length;i++){const m=(bars[i].getAttribute("title")||"").match(/^(\d+)\D+(\d+)$/);if(!m)continue;const h=+m[1],v=+m[2];if(prev>=0&&h<prev)tm=true;prev=h;if(i===0)continue;if(h>=6&&h<=21&&v<=lim)return[h,v,tm]}return null}
+const ans=card.querySelector(".ans"),inpt=card.querySelector("#askI");
+let lastQ="";
+function show(){
+ if(!lastQ){ans.hidden=true;return}
+ const L=lvl();ans.hidden=false;ans.className="ans";ans.innerHTML="";
+ const top=document.createElement("div");top.className="top";const b=document.createElement("b");b.textContent=lastQ;top.append(b);ans.append(top);
+ if(L===null){const p=document.createElement("p");p.textContent=T("실시간 공기 정보를 불러오는 중이에요…","Loading live air data…");ans.append(p);return}
+ const c=cat(lastQ),s=sens(),[v,why]=judge(c==="?"?"mod":c,L,s);
+ ans.classList.add(v);const e=document.createElement("em");e.className="bd";e.textContent=BD[v][0];top.append(e);
+ const p=document.createElement("p");p.textContent=why+(c==="?"?T(" (야외 활동으로 보고 알려 드렸어요)"," (I treated this as an outdoor activity.)"):"");ans.append(p);
+ if(v!=="ok"&&c!=="indoor"){const n=nextGood(s?15:35);if(n){const sm=document.createElement("small");sm.textContent="⏰ "+T(`${hh(n[0],n[2])}쯤엔 괜찮아질 것 같아요 (약 ${n[1]}µg/m³)`,`Should be OK around ${hh(n[0],n[2])} (~${n[1]}µg/m³)`);ans.append(sm)}}
+}
+const ask=t=>{t=t.trim();if(!t)return;lastQ=t;show();gc("ask-"+cat(t))};
+card.querySelector("form").addEventListener("submit",e=>{e.preventDefault();ask(inpt.value);inpt.blur()});
+card.querySelector(".ex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;inpt.value=b.textContent;ask(b.textContent)});
+// 내 활동(프로필) 자동 답
+const ACTS={run:["🏃","러닝","Running","high"],pe:["🏫","야외 체육수업","Outdoor PE","high"],bike:["🚲","자전거","Cycling","high"],hike:["⛰️","등산","Hiking","high"],dog:["🐕","반려견 산책","Dog walk","mod"],kids:["🛝","아이 바깥놀이","Kids' play","mod"],work:["👷","야외 근무","Outdoor work","mod"]};
+const mine=card.querySelector(".mine");
+function drawMine(){let sel=[];try{sel=JSON.parse(localStorage.getItem("sumjido_act")||"[]")}catch(e){}
+ const L=lvl();sel=sel.filter(k=>ACTS[k]);if(!sel.length||L===null){mine.hidden=true;return}
+ mine.hidden=false;mine.innerHTML=`<h4>${T("내 활동","My activities")}</h4>`+sel.map(k=>{const a=ACTS[k],[v]=judge(a[3],L,sens()||k==="kids");return`<div class="row ${v}"><span>${a[0]} ${T(a[1],a[2])}</span><em class="bd">${BD[v][0]}</em></div>`}).join("")}
+let qq=0;const later=()=>{cancelAnimationFrame(qq);qq=requestAnimationFrame(()=>{show();drawMine()})};
+$("pm")?.addEventListener("input",later);
+document.addEventListener("click",e=>{if(e.target.closest("#regs,.ages,.conds,.me-f .sv,#obGo"))setTimeout(later,120)});
+const fh=$("fcH");if(fh)new MutationObserver(later).observe(fh,{childList:true});
+new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:["class"]});
+addEventListener("storage",later);later();
+});
+</script>
 </body>
 </html>

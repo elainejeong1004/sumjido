@@ -1556,5 +1556,146 @@ if(st){
 }
 });
                                                                                                           </script>
+<style>
+/* 설정 탭 */
+nav.tabs .in{grid-template-columns:repeat(5,1fr)}
+html.big .app,html.big .bar-top{zoom:1.12}
+#v-set h2{font-size:24px;margin:6px 2px 4px}
+#v-set .lead{font-size:14px;color:var(--soft);margin:0 2px}
+#v-set .sc h3{font-size:16px}
+#v-set .sc .d{font-size:13px;color:var(--soft);margin-top:2px}
+#v-set .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#v-set .opts button{border:0;min-height:40px;padding:0 14px;border-radius:99px;background:var(--fill);font-size:14.5px;font-weight:600;color:var(--soft);cursor:pointer}
+#v-set .opts button[aria-pressed=true]{background:var(--ink);color:#fff}
+#v-set .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+#v-set .row:first-of-type{border-top:0}
+#v-set .row b{font-size:15.5px;display:block}
+#v-set .row span{font-size:13px;color:var(--soft)}
+#v-set .row button{flex:none;border:0;min-height:38px;padding:0 14px;border-radius:12px;background:var(--fill);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+#v-set .row button.pri{background:#3182f6;color:#fff}
+#v-set .row button.warn{background:#ffe5e7;color:#d22c3a}
+#v-set .ver{font-size:12.5px;color:var(--soft);text-align:center;margin:18px 0 4px}
+</style>
+<script>
+(()=>{
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+if(get("sumjido_big")==="1")document.documentElement.classList.add("big");
+const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
+addEventListener("DOMContentLoaded",()=>{
+const h=document.documentElement,en=h.lang==="en",T=(k,e)=>en?e:k,$=i=>document.getElementById(i),q=s=>document.querySelector(s);
+const GEAR='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
+const tabs=$("tabs"),main=q("main.app");if(!tabs||!main)return;
+// 아래 메뉴에 '설정' 추가
+const a=document.createElement("a");a.href="#settings";a.dataset.v="settings";
+a.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR}</svg>${T("설정","Settings")}`;
+tabs.append(a);
+const sec=document.createElement("section");sec.className="view";sec.id="v-set";main.append(sec);
+const AGES=[["kid","어린이","Child"],["teen","청소년","Teen"],["adult","성인","Adult"],["senior","어르신","Senior"]];
+const ACT=[["run","🏃","러닝·조깅","Running"],["pe","🏫","야외 체육수업","Outdoor PE class"],["bike","🚲","자전거","Cycling"],["hike","⛰️","등산","Hiking"],["dog","🐕","반려견 산책","Dog walk"],["kids","🛝","아이 바깥놀이","Kids' outdoor play"],["work","👷","야외 근무","Outdoor work"]];
+const pressed=s=>q(s)?.getAttribute("aria-pressed")==="true";
+const opt=(attr,val,label,on)=>`<button type="button" data-${attr}="${val}" aria-pressed="${on}">${label}</button>`;
+function draw(){
+ const regs=[...document.querySelectorAll("#regs [data-s]")].map(b=>b.dataset.s),reg=q('#regs [aria-pressed="true"]')?.dataset.s;
+ let acts=[];try{acts=JSON.parse(get("sumjido_act")||"[]")}catch(e){}
+ const big=h.classList.contains("big");
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ sec.innerHTML=`<h2>${T("설정","Settings")}</h2><p class="lead">${T("나에게 맞게 바꿔 보세요. 이 기기에 저장돼요.","Make Sumjido yours. Saved on this device.")}</p>
+<div class="card sc"><h3>${T("내 지역","My region")}</h3><p class="d">${T("오늘 화면에 보여 줄 지역이에요.","The region shown on the Today screen.")}</p>
+<div class="opts" data-g="reg">${regs.map(s=>opt("s",s,s,s===reg)).join("")}</div></div>
+<div class="card sc"><h3>${T("나이대","Age group")}</h3><p class="d">${T("행동 요령이 나이대에 맞게 바뀌어요.","Advice changes to fit your age.")}</p>
+<div class="opts">${AGES.map(([k,ko,e])=>opt("age",k,T(ko,e),pressed(`#v-today .ages [data-age="${k}"]`))).join("")}</div>
+<h3 style="margin-top:16px">${T("건강 상태","Health")}</h3>
+<div class="opts">${opt("c","p",T("임산부","Pregnant"),pressed('#v-today .conds [data-c="p"]'))}${opt("c","ill",T("호흡기·심장 질환","Lung or heart condition"),pressed('#v-today .conds [data-c="ill"]'))}</div></div>
+<div class="card sc"><h3>${T("자주 하는 활동","My activities")}</h3><p class="d">${T("오늘 화면에서 해도 되는지 바로 알려 드려요.","Get a quick yes or no on the Today screen.")}</p>
+<div class="opts">${ACT.map(([k,i,ko,e])=>opt("k",k,i+" "+T(ko,e),acts.includes(k))).join("")}</div></div>
+<div class="card sc"><h3>${T("화면","Display")}</h3>
+<div class="row"><div><b>${T("언어","Language")}</b><span>${T("한국어","English")}</span></div><div class="opts" style="margin:0">${opt("lang","ko","한국어",!en)}${opt("lang","en","English",en)}</div></div>
+<div class="row"><div><b>${T("글자 크게","Larger text")}</b><span>${T("화면 전체를 조금 크게 보여 줘요.","Makes everything a bit bigger.")}</span></div><div class="opts" style="margin:0">${opt("big","0",T("보통","Normal"),!big)}${opt("big","1",T("크게","Large"),big)}</div></div></div>
+<div class="card sc"><h3>${T("앱과 도움말","App & help")}</h3>
+<div class="row"><div><b>${T("앱으로 설치","Install as an app")}</b><span>${standalone?T("이미 앱으로 쓰고 있어요.","You're already using the app."):T("홈 화면에서 바로 열어요.","Open it from your home screen.")}</span></div>${standalone?"":`<button type="button" class="pri" data-do="install">${T("설치","Install")}</button>`}</div>
+<div class="row"><div><b>${T("사용법 다시 보기","Show the tour again")}</b><span>${T("화면 곳곳을 차례로 안내해요.","A quick walk-through of the app.")}</span></div><button type="button" data-do="tour">${T("보기","Show")}</button></div>
+<div class="row"><div><b>${T("처음 화면 다시 보기","Show welcome screen")}</b><span>${T("지역과 대상을 다시 골라요.","Pick your region and group again.")}</span></div><button type="button" data-do="welcome">${T("보기","Show")}</button></div></div>
+<div class="card sc"><h3>${T("데이터","Data")}</h3>
+<div class="row"><div><b>${T("내 설정 모두 지우기","Reset all my settings")}</b><span>${T("이 기기에 저장된 숨지도 설정을 지우고 처음부터 시작해요.","Clears Sumjido settings on this device and starts fresh.")}</span></div><button type="button" class="warn" data-do="reset">${T("지우기","Reset")}</button></div></div>
+<p class="ver">${T("숨지도 · 제작 정상효 (용산국제학교)","Sumjido · Made by Sanghyo Elaine Jeong (YISS)")}</p>`;
+}
+sec.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.s){q(`#regs [data-s="${d.s}"]`)?.click();gc("set-reg");setTimeout(draw,60)}
+ else if(d.age){q(`#v-today .ages [data-age="${d.age}"]`)?.click();gc("set-age-"+d.age);setTimeout(draw,60)}
+ else if(d.c){q(`#v-today .conds [data-c="${d.c}"]`)?.click();setTimeout(draw,60)}
+ else if(d.k){const c=$("actc");if(c){c.querySelector("[data-edit]")?.click();c.querySelector(`[data-k="${d.k}"]`)?.click();c.querySelector("[data-done]")?.click()}gc("set-act");setTimeout(draw,60)}
+ else if(d.lang){if((d.lang==="en")!==en){set("sumjido_lang",d.lang);gc("set-lang-"+d.lang);location.reload()}}
+ else if(d.big){h.classList.toggle("big",d.big==="1");set("sumjido_big",d.big);gc("set-big-"+d.big);draw()}
+ else if(d.do==="install")window.sumjidoInstall?.("settings");
+ else if(d.do==="tour"){location.hash="#today";setTimeout(()=>window.sumjidoTour?.(),300)}
+ else if(d.do==="welcome"){location.hash="#today";setTimeout(()=>[...document.querySelectorAll("footer button")].find(x=>/처음 화면|welcome screen/i.test(x.textContent))?.click(),300)}
+ else if(d.do==="reset"){if(confirm(T("이 기기에 저장된 숨지도 설정을 모두 지울까요?","Clear all Sumjido settings on this device?"))){try{Object.keys(localStorage).filter(k=>k.startsWith("sumjido")).forEach(k=>localStorage.removeItem(k))}catch(e){}gc("set-reset");location.hash="";location.reload()}}
+});
+// 설정 화면 보여 주기 (기존 메뉴 처리 뒤에 실행)
+function show(){
+ const on=location.hash==="#settings";
+ a.toggleAttribute("aria-current",false);
+ if(!on)return;
+ draw();
+ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s===sec));
+ document.querySelectorAll("#tabs a").forEach(x=>x===a?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
+ scrollTo(0,0);gc("set-open");
+}
+addEventListener("hashchange",()=>setTimeout(show,0));
+setTimeout(show,0);
+});
+})();
+</script>
+<style>
+/* 이렇게 하세요: 겹치지 않는 실천 단계 */
+#tips li[data-mine] .tg{display:inline-block;font-size:12px;font-weight:800;color:#3182f6;background:#e8f1fe;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+#tips li.age[data-mine]{font-weight:inherit;color:inherit}
+</style>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k,el=document.getElementById("tips");if(!el)return;
+const TAG={go:["활동","Activity"],mask:["마스크","Mask"],home:["집 안 공기","Indoor air"],body:["몸 관리","Body"],med:["건강","Health"]};
+function plan(L,a,p,ill){
+ const sens=a==="kid"||a==="senior"||p||ill,out=[];
+ const add=(t,ko,e)=>out.push([t,T(ko,e)]);
+ // 1. 활동
+ if(L===0)add("go",...({kid:["놀이터·공원에서 마음껏 뛰어놀아요.","Play freely at the playground or park."],teen:["체육·동아리 야외 활동 모두 괜찮아요.","Outdoor PE and club activities are all fine."],senior:["30분쯤 산책하기 좋은 날이에요.","A good day for a 30-minute walk."]}[a]||["걷거나 자전거로 이동하기 좋은 날이에요.","A good day to walk or bike around."]));
+ else if(L===1)add("go",...(sens?["1시간 넘게 밖에 있을 땐 중간에 실내에서 10분씩 쉬어요.","If you're out over an hour, take 10-minute indoor breaks."]:["평소대로 활동해요. 목이 따갑거나 기침이 나면 그때 줄여요.","Carry on as usual; cut back if your throat hurts or you cough."]));
+ else if(L===2)add("go",...({kid:["놀이터 대신 블록·그리기·실내 놀이터처럼 실내 놀이로 바꿔요.","Swap the playground for indoor play: blocks, drawing, indoor play areas."],teen:["체육·러닝은 체육관이나 실내에서 해요. 등하교·학원 이동은 평소대로 해도 돼요.","Do PE and running in a gym. Going to school or academy is fine."],senior:["산책 대신 집 안이나 실내 체육시설에서 가볍게 움직이세요.","Instead of a walk, move gently at home or in an indoor gym."]}[a]||((p||ill)?["운동은 실내에서 하고, 외출은 꼭 필요한 일만 짧게 해요.","Exercise indoors and keep outings short and necessary."]:["러닝·자전거는 실내 운동으로 바꾸고, 출퇴근·볼일은 평소대로 해요.","Move runs and rides indoors; commuting and errands are fine."])));
+ else add("go",...({kid:["오늘은 바깥 놀이를 쉬어요. 등원·등교 전에 어린이집·학교 공지를 확인해요.","No outdoor play today. Check daycare or school notices before leaving."],teen:["야외 체육·동아리는 쉬고, 학교 단축수업 공지를 확인해요.","Skip outdoor PE and clubs; check for shortened-school notices."],senior:["외출은 내일로 미루고 실내에 계세요.","Put off going out until tomorrow and stay in."]}[a]||["꼭 필요한 외출만 짧게 해요. 재택·실내 근무가 가능하면 요청해 보세요.","Only go out if you must. Ask to work from home or indoors if you can."]));
+ // 2. 마스크
+ if(L===1&&sens)add("mask",...(a==="kid"?["오래 밖에 있을 거면 어린이용 KF80 마스크를 챙겨요. 만 2세 미만은 쓰지 않아요.","For long outings, bring a kids' KF80 mask. Not for children under 2."]:["오래 밖에 있을 거면 KF80 마스크를 챙겨 두세요.","For long outings, keep a KF80 mask with you."]));
+ if(L>=2){
+  if(a==="kid")add("mask",...["나갈 땐 얼굴에 맞는 어린이용 KF80 마스크로 코부터 턱까지 덮어요. 만 2세 미만은 쓰지 않아요.","Outside, wear a kids' KF80 mask that covers nose to chin. Not for children under 2."]);
+  else if(a==="senior"||ill)add("mask",...[L===3?"나갈 땐 KF94를 쓰되, 숨쉬기 답답하면 무리하지 말고 그늘에서 벗고 쉬세요.":"나갈 땐 KF80을 쓰되, 숨쉬기 답답하면 무리하지 말고 잠깐 벗고 쉬세요.",L===3?"Wear a KF94 outside, but if breathing feels hard, take it off and rest.":"Wear a KF80 outside, but if breathing feels hard, take it off and rest."]);
+  else add("mask",...[L===3?"나갈 땐 ‘의약외품’ 표시가 있는 KF94를 코·턱까지 밀착해서 써요.":"나갈 땐 ‘의약외품’ 표시가 있는 KF80을 코·턱까지 밀착해서 써요. 면 마스크는 소용없어요.",L===3?"Outside, wear a certified KF94 sealed over nose and chin.":"Outside, wear a certified KF80 sealed over nose and chin. Cloth masks don't work."]);
+ }
+ // 3. 집 안 공기
+ if(L<=1)add("home",...["창문을 하루 3번, 10분씩 활짝 열어 환기해요. 요리할 땐 레인지후드를 켜요.","Open windows wide 3 times a day for 10 minutes. Use the range hood when cooking."]);
+ else if(L===2)add("home",...["환기는 5분 이내로 짧게 하고, 요리 후엔 후드를 켜요. 공기청정기가 있으면 켜 두세요.","Ventilate for under 5 minutes, run the range hood after cooking, and turn on an air purifier if you have one."]);
+ else add("home",...["창문을 닫고 공기청정기를 켜요. 요리할 땐 후드를 켜고 아주 짧게만 환기해요.","Keep windows shut and run an air purifier. When cooking, use the hood and ventilate only briefly."]);
+ // 4. 몸 관리 / 건강
+ if(ill)add("med",...(L===0?["약은 평소대로 챙기고, 흡입기는 가방에 넣어 두세요.","Take your usual medication and keep your inhaler in your bag."]:L===1?["흡입기 등 비상약을 꼭 챙겨 나가요.","Always carry your inhaler or emergency medication."]:["평소보다 숨이 차거나 가슴이 답답하면 바로 진료를 받아요.","See a doctor right away if you're more breathless than usual or your chest feels tight."]));
+ else if(L>=2)add("body",...(a==="kid"?["집에 오면 손·얼굴을 씻고 물을 마셔요. 기침이 계속되면 어른에게 말해요.","Wash hands and face when you get home and drink water. Tell an adult if you keep coughing."]:p?["집에 오면 손·얼굴을 씻고 물을 충분히 마셔요. 어지럽거나 숨이 차면 담당 의사와 상의해요.","Wash up and drink plenty of water. Talk to your doctor if you feel dizzy or breathless."]:["집에 오면 손·얼굴을 씻고 물을 충분히 마셔요. 눈·목이 따가우면 물로 헹궈요.","Wash hands and face when you get home and drink plenty of water. Rinse itchy eyes or throat with water."]));
+ else if(a==="senior")add("body",...["물을 자주 드시고, 숨이 차면 바로 쉬세요.","Drink water often and rest as soon as you're out of breath."]);
+ return out.slice(0,4);
+}
+function render(){
+ const v=parseFloat(document.getElementById("pm")?.value);if(isNaN(v))return;
+ const L=v<=15?0:v<=35?1:v<=75?2:3;
+ const a=document.querySelector('#v-today .ages [aria-pressed="true"]')?.dataset.age||"adult";
+ const p=document.querySelector('#v-today .conds [data-c="p"]')?.getAttribute("aria-pressed")==="true";
+ const ill=document.querySelector('#v-today .conds [data-c="ill"]')?.getAttribute("aria-pressed")==="true"||document.querySelector('#grp [aria-pressed="true"]')?.dataset.g==="ill";
+ const key=[L,a,p,ill].join("|");
+ const items=[...el.children];
+ if(items.length&&items.every(li=>li.dataset.mine===key))return;
+ el.innerHTML=plan(L,a,p,ill).map(([t,x],i)=>`<li data-mine="${key}"${i===0?' class="age"':""}><div><span class="tg">${T(...TAG[t])}</span>${x}</div></li>`).join("");
+}
+new MutationObserver(()=>render()).observe(el,{childList:true,subtree:true,characterData:true});
+document.addEventListener("click",e=>{if(e.target.closest(".ages,.conds,#grp"))setTimeout(render,30)});
+document.getElementById("pm")?.addEventListener("input",()=>setTimeout(render,0));
+render();
+});
+</script>
 </body>
 </html>

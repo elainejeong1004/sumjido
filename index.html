@@ -2093,61 +2093,107 @@ addEventListener("storage",later);later();
 });
   </script>
 <style>
-/* 도우미: 진짜 AI 답변 */
+/* 도우미: 진짜 AI 채팅 */
 #hp .m.typing{color:var(--soft);letter-spacing:2px}
 #hp .note{font-size:11.5px;color:var(--soft);text-align:center;padding:0 12px 4px}
+#hp .ch button[data-ask]{text-align:left}
 </style>
 <script>
-  const POLLEN_KEY=""; // ← enter.pollinations.ai 에서 만든 pk_ 키를 따옴표 안에 붙여 넣으세요
+const POLLEN_KEY=""; // ← enter.pollinations.ai 에서 만든 pk_ 키를 따옴표 안에 붙여 넣으세요
 addEventListener("DOMContentLoaded",()=>{
 const hp=document.getElementById("hp");if(!hp)return;
 const en=document.documentElement.lang==="en",T=(k,e)=>en?e:k,q=s=>document.querySelector(s);
 const gc=p=>{try{window.goatcounter?.count?.({path:p,title:p,event:true})}catch(e){}};
 const M=hp.querySelector("#hpM"),I=hp.querySelector("#hpI"),F=hp.querySelector("form");
-const sub=hp.querySelector(".hd span");if(sub)sub.textContent=T("무엇이든 물어보세요 · AI가 답해요","Ask me anything · AI answers");
-I.placeholder=T("무엇이든 물어보세요","Ask me anything");
-const note=document.createElement("p");note.className="note";note.textContent=T("AI 답변은 틀릴 수 있어요. 질문은 외부 AI 서비스(Pollinations)로 보내지니 개인정보는 적지 마세요.","AI answers can be wrong. Questions go to an outside AI service (Pollinations), so don't share personal info.");F.after(note);
+const sub=hp.querySelector(".hd span");if(sub)sub.textContent=T("무엇이든 물어보세요","Ask me anything");
+I.placeholder=T("예: 머리가 아파요, 어떻게 하죠?","e.g. I have a headache, what can I do?");
+if(POLLEN_KEY){const note=document.createElement("p");note.className="note";note.textContent=T("AI 답변은 틀릴 수 있고 진료를 대신하지 않아요. 질문은 외부 AI 서비스(Pollinations)로 보내지니 개인정보는 적지 마세요.","AI answers can be wrong and don't replace a doctor. Questions go to an outside AI service (Pollinations), so don't share personal info.");F.after(note)}
 const say=(cls,txt)=>{const d=document.createElement("div");d.className="m "+cls;d.textContent=txt;M.append(d);M.scrollTop=M.scrollHeight;return d};
-const hist=[];let busy=false,pass=false;
+
+// 첫 인사와 추천 질문 바꾸기
+const SUG=en?["I have a headache. What can I do?","My throat is scratchy and I keep coughing","My eyes sting outside","What can I do with my kids indoors today?","How do I use Sumjido?"]
+ :["머리가 아파요, 어떻게 하죠?","목이 칼칼하고 기침이 나요","밖에 나가면 눈이 따가워요","오늘 아이랑 실내에서 뭐 하고 놀까요?","숨지도는 어떻게 써요?"];
+const sugChips=()=>{M.querySelector(".ch:last-child")?.remove();const c=document.createElement("div");c.className="ch";
+ for(const s of SUG){const b=document.createElement("button");b.type="button";b.dataset.ask=s;b.textContent=s;c.append(b)}M.append(c)};
+const greet=()=>{const f=M.querySelector(".m.b");if(!f||f.dataset.ai)return;f.dataset.ai=1;
+ let nm="";try{nm=JSON.parse(localStorage.getItem("sumjido_me")||"{}").name||""}catch(e){}
+ f.textContent=T(`안녕하세요${nm?", "+nm+"님":""}! 숨지도 도우미예요. 몸이 불편할 때, 오늘 뭘 할지 고민될 때, 앱 사용법까지 무엇이든 편하게 물어보세요.`,`Hi${nm?" "+nm:""}! I'm the Sumjido helper. Ask me anything: how to feel better, what to do today, or how to use the app.`);
+ sugChips()};
+new MutationObserver(greet).observe(M,{childList:true});greet();
+
+// 앱에 들어 있는 건강 답 (AI가 안 될 때)
+const LOCAL=[
+[/숨(이|을)?.{0,4}(안|못) ?쉬|숨쉬기 (너무 )?힘들|숨이 (너무 )?차|가슴.{0,4}(통증|아파|아프|조여|답답)|의식|쓰러|입술.{0,3}파랗|can'?t breathe|hard to breathe|short(ness)? of breath|chest (pain|tight)|faint|pass(ed)? out/i,
+"숨쉬기가 많이 힘들거나 가슴이 아프면 지금 바로 119에 전화하세요.\n• 천식 진단을 받았다면 처방받은 흡입기를 계획대로 쓰세요.\n• 창문을 닫고 앉은 자세로 천천히 숨 쉬어요.\n• 혼자 있다면 주변 사람에게 알려요.",
+"If breathing is very hard or your chest hurts, call 119 (or your local emergency number) now.\n• If you have asthma, use your rescue inhaler as your plan says.\n• Close the windows, sit upright and breathe slowly.\n• If you're alone, tell someone nearby."],
+[/두통|머리.{0,4}(아파|아프|아픔|지끈|띵|무거)|편두통|headache|migraine|head ?ache|my head hurts/i,
+"미세먼지가 심한 날엔 두통이 더 잘 생길 수 있어요. 이렇게 해 보세요.\n• 실내로 들어가 창문을 닫고, 공기청정기가 있으면 켜요.\n• 물을 한두 컵 천천히 마셔요.\n• 어둡고 조용한 곳에서 20~30분 쉬고, 이마나 목 뒤에 찬 수건을 대요.\n• 화면 보는 시간을 줄이고, 끼니를 거르지 않아요.\n• 평소 먹어도 괜찮았던 진통제가 있다면 설명서 용량대로 먹어요. 어린이는 어린이용 제품과 용량을 확인해요.\n\n이럴 땐 바로 병원이나 119: 갑자기 생긴 아주 심한 두통, 열과 목이 뻣뻣함, 팔다리 힘 빠짐·말이 어눌함·시야 이상, 머리를 부딪친 뒤의 두통. 두통이 며칠째 계속되면 진료를 받아 보세요.",
+"Headaches can be more common on high-dust days. Try this:\n• Go indoors, close the windows and run an air purifier if you have one.\n• Slowly drink a glass or two of water.\n• Rest for 20–30 minutes somewhere dark and quiet, with a cool cloth on your forehead or neck.\n• Take a break from screens and don't skip meals.\n• If a pain reliever usually works for you, take it as the label says. For children, check the children's product and dose.\n\nGet help right away (hospital or 119) for a sudden, very severe headache, fever with a stiff neck, weakness, slurred speech or vision changes, or a headache after hitting your head. See a doctor if it lasts several days."],
+[/목.{0,4}(아파|아프|칼칼|따가|간질|붓|부었)|인후|기침|가래|sore throat|scratchy|throat|cough|phlegm/i,
+"미세먼지 때문에 목이 자극받으면 이렇게 해 보세요.\n• 미지근한 물을 자주 조금씩 마셔요.\n• 실내 습도를 40~60%로 맞춰요 (가습기나 젖은 수건).\n• 미지근한 소금물로 가글하거나 목캔디를 먹어요.\n• 밖에 나갈 땐 KF80 이상 마스크를 써요.\n\n기침이 3주 넘게 가거나, 열이 나거나, 숨이 차거나, 피가 섞여 나오면 진료를 받으세요.",
+"If dust is irritating your throat:\n• Sip lukewarm water often.\n• Keep indoor humidity around 40–60% (a humidifier or a damp towel).\n• Gargle with warm salt water or suck a throat lozenge.\n• Wear a KF80 or better mask outside.\n\nSee a doctor if the cough lasts over 3 weeks, or you have a fever, shortness of breath or blood in what you cough up."],
+[/눈.{0,4}(따가|가려|가렵|아파|아프|충혈|빨개|뻑뻑|시려)|eyes? (sting|itch|hurt|burn|red|dry)|itchy eyes|red eyes/i,
+"미세먼지로 눈이 따가울 땐 이렇게 해요.\n• 눈을 비비지 말아요.\n• 인공눈물(되도록 무방부제)로 씻어 내요.\n• 렌즈 대신 안경을 쓰고, 밖에선 선글라스나 안경이 도움이 돼요.\n• 집에 오면 손을 씻고 세수해요.\n\n눈이 많이 아프거나, 잘 안 보이거나, 며칠째 빨갛다면 안과에 가 보세요.",
+"If dust is making your eyes sting:\n• Don't rub them.\n• Rinse with artificial tears (preservative-free if you can).\n• Wear glasses instead of contact lenses; glasses or sunglasses help outside.\n• Wash your hands and face when you get home.\n\nSee an eye doctor if there's strong pain, blurry vision, or redness that lasts several days."],
+[/코.{0,4}(막혀|막힘|간지|가려|훌쩍)|콧물|재채기|비염|코피|runny nose|stuffy|sneez|nosebleed|sinus/i,
+"코가 불편할 땐 이렇게 해 보세요.\n• 생리식염수로 코를 헹궈요.\n• 물을 충분히 마시고 실내 습도를 40~60%로 맞춰요.\n• 외출 땐 마스크로 코까지 꼭 덮어요.\n• 코피가 나면 고개를 살짝 숙이고 콧방울을 10분 동안 꾹 눌러요.\n\n증상이 2주 넘게 가거나 열·얼굴 통증이 있으면 진료를 받으세요.",
+"For nose trouble:\n• Rinse your nose with saline.\n• Drink plenty of water and keep humidity around 40–60%.\n• Wear a mask that covers your nose outside.\n• For a nosebleed, lean slightly forward and pinch the soft part of your nose for 10 minutes.\n\nSee a doctor if it lasts over 2 weeks or comes with fever or face pain."]
+];
+const local=t=>{for(const[re,ko,e]of LOCAL)if(re.test(t))return T(ko,e);return null};
+
 function ctx(){
- const r=q('#regs [aria-pressed="true"]')?.dataset.s||"서울",v=q("#pm")?.value||"?",g=q("#gOut")?.textContent||"",a=q('#v-today .ages [aria-pressed="true"]')?.dataset.age||"unknown";
+ const r=q('#regs [aria-pressed="true"]')?.dataset.s||"서울",v=q("#pm")?.value||"?",g=q("#gOut")?.textContent||"";
+ let me={};try{me=JSON.parse(localStorage.getItem("sumjido_me")||"{}")}catch(e){}
  const now=new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
- return`Right now (Korea time ${now}): region ${r}, current PM2.5 about ${v} µg/m³ (grade: ${g}). The user's age group: ${a}. Language: ${en?"English":"Korean"}.`}
-const SYS=()=>`You are "숨지도 도우미" (Sumjido helper), the assistant inside Sumjido (숨지도), a free Korean web app that turns live PM2.5 (초미세먼지) data into simple daily actions. It was made by high-school student Sanghyo Elaine Jeong (정상효, Yongsan International School of Seoul) from her KSEF research project.
-Answer ANY question the user asks, helpfully and accurately, including general questions. Keep answers short: 2-5 sentences, plain text only, no markdown, no lists with symbols except "•", no tables. Reply in the language the user writes in (Korean: friendly 해요체). For health questions give general, evidence-based guidance, say you are not a doctor when relevant, and tell them to call 119 for emergencies (severe breathlessness, chest pain). If you don't know something, say so. Never make up numbers about the research.
-App facts: Tabs are 오늘 (today's grade, 'Can I do it today?' box where users type activities, 24-hour forecast, daily index for going out/mask/windows/exercise/laundry, 'What to do' steps), 우리 지역 (8-year PM2.5 record and ranking of 17 regions), 연구 결과 (research), 실천 (mask guide, quit-smoking help, install), 설정 (type your name, age, place, health, activities; language; larger text; reset). Live data comes from the Open-Meteo air quality API (CAMS model, ~45 km grid), so it can differ from local stations (AirKorea). Settings are stored only on the user's device. Install with the blue download button at the top.
-Grades (Korea Ministry of Environment, PM2.5 µg/m³): 좋음 0-15, 보통 16-35, 나쁨 36-75, 매우나쁨 76+. WHO 24-hour guideline 15, annual 5. Masks: KF80 on 나쁨, KF94 on 매우나쁨; look for 의약외품 label; cloth masks don't block PM2.5; not for children under 2.
-Research (ecological study, 17 regions, 4 national datasets: PM2.5 2015-2022, lung cancer incidence 2022, adult smoking 2025, age 65+ 2020; 6 linear regression models): 1) every region averaged 18.4 (Jeju) to 25.3 µg/m³ (Jeonbuk), about 4-5x the WHO annual guideline; 2) regional PM2.5 was not a statistically significant predictor of lung cancer (β 0.287, p 0.444) because regions differ by only ~7 µg/m³ and n=17 gives low power; removing Jeonbuk made it significant (p = 0.043) — this means "not detected with this data", not "no effect"; 3) smoking was the clearest signal (β 0.827, p 0.013, R² 0.346). IARC classified PM2.5/outdoor air pollution as a Group 1 carcinogen in 2013; an individual-level Korean study found 1.41-1.68x lung cancer risk with higher exposure. Limitations: variables from different years, ecological data can't be applied to individuals, lung cancer develops over decades. Quit-smoking line 1544-9030 (free).
+ return`Context right now (Korea time ${now}): region ${r}, current PM2.5 about ${v} µg/m³ (grade: ${g}). What the user told the app about themselves: name ${me.name||"?"}, age ${me.age||"?"}, health ${me.health||"none given"}, usual activities ${(me.acts||[]).join?.(", ")||me.acts||"?"}. App language: ${en?"English":"Korean"}.`}
+const SYS=()=>`You are "숨지도 도우미" (Sumjido helper), a friendly, capable general assistant inside Sumjido (숨지도), a free Korean app about fine dust (PM2.5) made by high-school student Sanghyo Elaine Jeong (정상효) from her research.
+Help with whatever the user asks: health and how they feel (headache, cough, sore throat, sleep, stress), daily plans, kids, exercise, school, cooking, study, general knowledge, or the app. Answer the actual question first and give practical steps they can do now. When air quality matters to the question, use the current PM2.5 below. Use what the user told the app about themselves to tailor the answer, without repeating it back. If a short follow-up question would really change the advice, ask one.
+Style: reply in the language the user writes in (Korean: warm 해요체). Plain text, no markdown headings, no bold, no tables. For steps use short lines starting with "• ". Usually 3–8 lines; longer only if they ask.
+Health safety: give general, evidence-based self-care. You are not a doctor and can't diagnose. Name medicines only generically (e.g. "a pain reliever that usually works for you, as the label says"); never give doses for children. Always list the warning signs that mean seeing a doctor. For emergencies (trouble breathing, chest pain, sudden worst headache, weakness or slurred speech, fainting, thoughts of self-harm) tell them to call 119 right away; for self-harm thoughts also give 109 (Korea suicide prevention line). Don't help with anything dangerous or illegal.
+Air facts: grades (Korea, PM2.5 µg/m³) 좋음 0–15, 보통 16–35, 나쁨 36–75, 매우나쁨 76+. WHO 24-hour guideline 15. Masks: KF80 on 나쁨, KF94 on 매우나쁨, 의약외품 label, cloth masks don't block PM2.5, no masks under age 2. On bad days: keep windows mostly shut (short airing under 5 min), run a purifier, range hood when cooking, wash hands and face after coming in, move hard exercise indoors.
+App: tabs 오늘 (grade, 'Can I do it today?' box for activities, 24-hour forecast, daily index, what-to-do steps), 우리 지역 (8-year record, ranking of 17 regions), 연구 결과 (research), 실천 (masks, quit-smoking help, install), 설정 (name, age, place, health, activities, language, larger text). Live data: Open-Meteo/CAMS model estimates (~45 km grid), can differ from AirKorea stations. Install with the blue download button at the top.
+Research (ecological study of 17 regions): long-term PM2.5 exposure raises lung cancer risk (IARC Group 1, 2013; a Korean individual-level study found 1.41–1.68× risk). In Elaine's regional data, PM2.5 was not a significant predictor (β 0.287, p 0.444) because regions differ by only ~7 µg/m³; leaving out Jeonbuk made it significant (p 0.043). Smoking was the clearest signal (β 0.827, p 0.013). That means "not detected with this data", not "no effect". Quitline 1544-9030. Never invent other numbers.
 ${ctx()}`;
-const clean=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^#+\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• ").trim().slice(0,1500);
-async function callAI(){
- const msgs=[{role:"system",content:SYS()},...hist.slice(-8)];
+const clean=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^#+\s*/gm,"").replace(/^\s*[-*]\s+/gm,"• ").replace(/\n{3,}/g,"\n\n").trim().slice(0,2500);
+
+async function callAI(onText){
+ const msgs=[{role:"system",content:SYS()},...hist.slice(-12)];
  for(let tryN=0;tryN<2;tryN++){
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
   try{
-   const r=POLLEN_KEY?await fetch("https://gen.pollinations.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+POLLEN_KEY},body:JSON.stringify({model:"openai",messages:msgs}),signal:ac.signal}):await fetch("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,referrer:"sumjido"}),signal:ac.signal});
-   clearTimeout(to);
-   if(r.status===429&&tryN===0){await new Promise(z=>setTimeout(z,6000));continue}
+   const r=await fetch("https://gen.pollinations.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+POLLEN_KEY},body:JSON.stringify({model:"openai",messages:msgs,stream:true}),signal:ac.signal});
+   if(r.status===429&&tryN===0){clearTimeout(to);await new Promise(z=>setTimeout(z,5000));continue}
    if(!r.ok)throw new Error("http "+r.status);
-   let t=await r.text();
-   if(/^\s*\{/.test(t)){try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content||j.content||t}catch(e){}}
-   t=clean(t);if(!t)throw new Error("empty");return t
+   let out="";
+   if(/event-stream/.test(r.headers.get("content-type")||"")&&r.body){
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+     const lines=buf.split("\n");buf=lines.pop();
+     for(const l of lines){const s=l.trim();if(!s.startsWith("data:"))continue;const d=s.slice(5).trim();if(d==="[DONE]")continue;
+      try{const j=JSON.parse(d);const c=j.choices?.[0]?.delta?.content;if(c){out+=c;onText(clean(out))}}catch(e){}}}
+   }else{let t=await r.text();try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content||t}catch(e){}out=t}
+   clearTimeout(to);out=clean(out);if(!out)throw new Error("empty");return out
   }catch(e){clearTimeout(to);if(tryN===1)throw e}
  }
  throw new Error("fail")}
+
+const hist=[];let busy=false,pass=false;
+hp.addEventListener("click",e=>{const b=e.target.closest("[data-ask]");if(!b)return;e.stopPropagation();I.value=b.dataset.ask;F.requestSubmit()},true);
 hp.addEventListener("submit",async e=>{
  if(pass){pass=false;return}
  e.preventDefault();e.stopImmediatePropagation();
  const text=I.value.trim();if(!text||busy)return;
- I.value="";busy=true;
- const u=say("u",text),dots=say("b typing","• • •");
+ I.value="";busy=true;M.querySelector(".ch:last-child")?.remove();
+ say("u",text);
+ const fallback=()=>{const l=local(text);if(l){say("b",l);gc("help-local");return}
+  M.lastElementChild?.remove();setTimeout(()=>{pass=true;I.value=text;F.requestSubmit()})};
+ if(!POLLEN_KEY){fallback();busy=false;return}
+ const b=say("b typing","• • •");
  hist.push({role:"user",content:text});gc("help-ai");
- try{const a=await callAI();dots.remove();say("b",a);hist.push({role:"assistant",content:a})}
- catch(err){
-  // AI가 안 되면 기존 도우미(앱에 들어 있는 답)로
-  dots.remove();u.remove();hist.pop();gc("help-ai-fail");
-  pass=true;I.value=text;F.requestSubmit()}
- busy=false;
+ try{const a=await callAI(t=>{b.classList.remove("typing");b.textContent=t;M.scrollTop=M.scrollHeight});
+  b.classList.remove("typing");b.textContent=a;hist.push({role:"assistant",content:a})}
+ catch(err){b.remove();hist.pop();gc("help-ai-fail");fallback()}
+ M.scrollTop=M.scrollHeight;busy=false;
 },true);
 });
 </script>
